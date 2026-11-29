@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Importar productos desde CSV: barra de progreso (IProgress<T>) y botón Cancelar (CancellationToken). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.products.Presentation.ViewModels"
+             xmlns:entities="clr-namespace:AppFinalAv4A.Features.products.Domain.Entities"
+             x:Class="AppFinalAv4A.Features.products.Presentation.Screens.ProductImportScreen"
+             x:DataType="vm:ProductImportViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <CollectionView ItemsSource="{Binding Errors}" SelectionMode="None">
+        <CollectionView.ItemsLayout>
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="6"/>
+        </CollectionView.ItemsLayout>
+
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="20,16,20,10" Spacing="14">
+
+                <!-- Encabezado -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Style="{StaticResource InvRoundButton}">
+                        <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseCommand}"/>
+                        </Border.GestureRecognizers>
+                    </Border>
+                    <Label Grid.Column="1" Text="{i18n:T 'Import products'}" Style="{StaticResource InvPageTitle}"
+                           FontSize="20" VerticalOptions="Center"/>
+                </Grid>
+
+                <!-- Instrucciones -->
+                <Border Style="{StaticResource InvCard}" Padding="14,12">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{i18n:T 'CSV file with these columns:'}" FontSize="13" TextColor="{StaticResource Navy}" FontAttributes="Bold"/>
+                        <Label Text="codigo, nombre, descripcion, precio, stock, stock_minimo, tipo, caducidad, garantia_meses, talla, categoria, proveedor"
+                               FontSize="12" TextColor="{StaticResource TextMuted}"/>
+                        <Label Text="{i18n:T 'Type: Perecedero, Electronico or Ropa. Category and supplier by name. Date: yyyy-MM-dd.'}"
+                               FontSize="12" TextColor="{StaticResource TextMuted}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Elegir archivo -->
+                <Button Text="{i18n:T 'Choose CSV file'}" Style="{StaticResource InvSecondaryButton}"
+                        Command="{Binding PickFileCommand}"/>
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+
+                <Border Style="{StaticResource InvErrorBox}" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+                </Border>
+
+                <!-- Archivo elegido + progreso -->
+                <Border Style="{StaticResource InvCard}" Padding="14,12" IsVisible="{Binding HasFile}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Style="{StaticResource InvIconBox}">
+                                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.File}" FontSize="20"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding FileName}" Style="{StaticResource InvItemTitle}"/>
+                                <Label Style="{StaticResource InvItemSubtitle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding ValidCount}"/>
+                                            <Span Text="{i18n:T ' valid · '}"/>
+                                            <Span Text="{Binding InvalidCount}"/>
+                                            <Span Text="{i18n:T ' with errors'}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <ProgressBar Progress="{Binding Progress}" ProgressColor="{StaticResource Primary}" HeightRequest="8"/>
+                        <Label Text="{Binding ProgressText}" FontSize="12" TextColor="{StaticResource TextMuted}"/>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="{i18n:T 'Import'}" Style="{StaticResource InvPrimaryButton}"
+                                    Command="{Binding ImportCommand}"/>
+                            <Button Grid.Column="1" Text="{i18n:T 'Cancel'}" Style="{StaticResource InvSecondaryButton}"
+                                    TextColor="{StaticResource Critical}"
+                                    Command="{Binding CancelCommand}"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Resultado -->
+                <Border Style="{StaticResource InvCard}" Padding="14,12" IsVisible="{Binding HasResult}"
+                        BackgroundColor="{StaticResource SuccessBackground}" StrokeThickness="0">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding ResultIsWarning}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource WarningBackground}"/>
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{Binding ResultText}" FontSize="14" TextColor="{StaticResource Navy}"/>
+                </Border>
+
+                <Label Text="{i18n:T 'Rows with errors'}" FontSize="15" FontAttributes="Bold"
+                       TextColor="{StaticResource Navy}" IsVisible="{Binding HasErrors}"/>
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <!-- Errores por fila -->
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="entities:ImportRowError">
+                <Border Style="{StaticResource InvCard}" Margin="20,0" Padding="12,8">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,2"
+                                BackgroundColor="{StaticResource CriticalBackground}" VerticalOptions="Start">
+                            <Label FontSize="12" TextColor="{StaticResource Critical}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{i18n:T 'Row '}"/>
+                                        <Span Text="{Binding Row}"/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="{Binding Barcode}" Style="{StaticResource InvItemSubtitle}"/>
+                            <Label Text="{Binding Message}" FontSize="13" TextColor="{StaticResource Navy}"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <BoxView HeightRequest="30" Color="Transparent"/>
+        </CollectionView.Footer>
+    </CollectionView>
+</ContentPage>

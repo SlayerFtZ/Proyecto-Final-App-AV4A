@@ -3,7 +3,10 @@ using AppFinalAv4A.Features.home.Domain.Entities;
 
 namespace AppFinalAv4A.Features.home.Presentation.Converters;
 
-
+/// <summary>
+/// AlertSeverity → color de la paleta (Resources/Styles/Colors.xaml).
+/// ConverterParameter: "fg" (texto/ícono) o "bg" (fondo). Por defecto "fg".
+/// </summary>
 public class SeverityToColorConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

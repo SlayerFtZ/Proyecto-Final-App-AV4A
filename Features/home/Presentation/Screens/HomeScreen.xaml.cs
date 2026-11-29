@@ -15,7 +15,7 @@ public partial class HomeScreen : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-   
+        // Se recarga cada vez que el usuario vuelve a la pestaña Inicio.
         await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 }

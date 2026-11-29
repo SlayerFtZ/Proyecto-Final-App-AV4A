@@ -5,6 +5,10 @@ using System.Text.Json;
 
 namespace AppFinalAv4A.Core.Network;
 
+/// <summary>
+/// Implementación de IApiClient: agrega el JWT (Authorization: Bearer) y
+/// convierte las respuestas de error del backend en ApiException.
+/// </summary>
 public sealed class ApiClient : IApiClient
 {
     static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -39,6 +43,8 @@ public sealed class ApiClient : IApiClient
             .ConfigureAwait(false);
     }
 
+    // ── Privados ──────────────────────────────────────────────────────────────
+
     async Task<TResponse> SendAsync<TResponse>(
         HttpMethod method, string path, HttpContent? content, bool authorize, CancellationToken ct)
         where TResponse : class
@@ -63,6 +69,7 @@ public sealed class ApiClient : IApiClient
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
+        // Tiempo límite propio, sin perder la cancelación que venga del llamador.
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(ApiConfig.RequestTimeout);
 
@@ -76,7 +83,7 @@ public sealed class ApiClient : IApiClient
             throw new ApiException(HttpStatusCode.RequestTimeout,
                 "El servidor tardó demasiado en responder. Inténtalo de nuevo.");
         }
-               catch (HttpRequestException ex)
+        catch (HttpRequestException ex)
         {
             System.Diagnostics.Debug.WriteLine($"[API] {method} {request.RequestUri} → {ex.GetType().Name}: {ex.Message} | {ex.InnerException?.Message}");
             throw new ApiException(null,
@@ -90,9 +97,15 @@ public sealed class ApiClient : IApiClient
         var error = await TryReadErrorAsync(response, ct).ConfigureAwait(false);
         response.Dispose();
 
+        var details = error?.Details?
+            .Where(d => !string.IsNullOrWhiteSpace(d.Message))
+            .Select(d => d.Message!)
+            .ToList();
+
         throw new ApiException(status,
             error?.Message ?? $"El servidor respondió con un error ({(int)status}).",
-            error?.Code);
+            error?.Code,
+            details: details);
     }
 
     static async Task<ApiErrorResponse?> TryReadErrorAsync(HttpResponseMessage response, CancellationToken ct)
@@ -103,7 +116,7 @@ public sealed class ApiClient : IApiClient
         }
         catch
         {
-            return null;
+            return null; // El cuerpo no era JSON con el formato ApiError.
         }
     }
 }

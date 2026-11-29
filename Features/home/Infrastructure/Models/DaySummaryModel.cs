@@ -2,12 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace AppFinalAv4A.Features.home.Infrastructure.Models;
 
+/// <summary>Respuesta de GET /api/resumen/datos (SummaryResponse del backend).</summary>
 public class SummaryResponseModel
 {
     [JsonPropertyName("data")]
     public DaySummaryDataModel? Data { get; set; }
 }
 
+/// <summary>DaySummaryData del backend.</summary>
 public class DaySummaryDataModel
 {
     [JsonPropertyName("totalSalesToday")]

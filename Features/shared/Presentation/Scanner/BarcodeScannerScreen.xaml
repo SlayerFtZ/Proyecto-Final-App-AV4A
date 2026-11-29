@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Cámara a pantalla completa para leer códigos de barras (ZXing.Net.Maui). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.MAUI.Controls"
+             x:Class="AppFinalAv4A.Features.Shared.Presentation.Scanner.BarcodeScannerScreen"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="Black">
+
+    <Grid>
+        <!-- Vista de cámara -->
+        <zxing:CameraBarcodeReaderView x:Name="CameraView"
+                                       BarcodesDetected="OnBarcodesDetected"/>
+
+        <!-- Capa: oscurece arriba y abajo y deja la ventana de lectura -->
+        <Grid RowDefinitions="*,170,*" InputTransparent="True" CascadeInputTransparent="True">
+            <BoxView Grid.Row="0" Color="#99042C53"/>
+            <Grid Grid.Row="1" ColumnDefinitions="24,*,24">
+                <BoxView Grid.Column="0" Color="#99042C53"/>
+                <Border Grid.Column="1" BackgroundColor="Transparent" Stroke="White" StrokeThickness="3"
+                        StrokeShape="RoundRectangle 18"/>
+                <!-- Línea guía -->
+                <BoxView Grid.Column="1" HeightRequest="2" Color="#E24B4A" Margin="18,0" VerticalOptions="Center"/>
+                <BoxView Grid.Column="2" Color="#99042C53"/>
+            </Grid>
+            <BoxView Grid.Row="2" Color="#99042C53"/>
+        </Grid>
+
+        <!-- Barra superior: cerrar y linterna -->
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="20,40,20,0" VerticalOptions="Start">
+            <Border WidthRequest="46" HeightRequest="46" BackgroundColor="#66000000"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 23">
+                <Label FontFamily="MaterialSymbols" Text="{x:Static ui:Icons.Close}" FontSize="24"
+                       TextColor="White" HorizontalOptions="Center" VerticalOptions="Center"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCloseTapped"/>
+                </Border.GestureRecognizers>
+            </Border>
+            <Label Grid.Column="1" Text="{i18n:T 'Scan barcode'}" FontSize="17" FontAttributes="Bold"
+                   TextColor="White" HorizontalOptions="Center" VerticalOptions="Center"/>
+            <Border Grid.Column="2" WidthRequest="46" HeightRequest="46" BackgroundColor="#66000000"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 23">
+                <Label x:Name="TorchIcon" FontFamily="MaterialSymbols" Text="{x:Static ui:Icons.TorchOff}" FontSize="24"
+                       TextColor="White" HorizontalOptions="Center" VerticalOptions="Center"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnTorchTapped"/>
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+
+        <!-- Indicación -->
+        <Border VerticalOptions="End" Margin="24,0,24,48" BackgroundColor="#CC042C53"
+                StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16,12">
+            <Label Text="{i18n:T 'Point the camera at the barcode. It reads by itself.'}"
+                   FontSize="14" TextColor="White" HorizontalTextAlignment="Center"/>
+        </Border>
+    </Grid>
+</ContentPage>

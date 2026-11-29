@@ -10,7 +10,8 @@ public partial class ConfirmPopup : ContentView
         string title,
         string message,
         Action onConfirm,
-        Action onCancel)
+        Action onCancel,
+        string? confirmText = null)
     {
         InitializeComponent();
 
@@ -19,6 +20,9 @@ public partial class ConfirmPopup : ContentView
 
         TitleLabel.Text = title;
         MessageLabel.Text = message;
+
+        if (!string.IsNullOrWhiteSpace(confirmText))
+            ConfirmButton.Text = confirmText;
     }
 
     private void OnConfirmClicked(object sender, EventArgs e)

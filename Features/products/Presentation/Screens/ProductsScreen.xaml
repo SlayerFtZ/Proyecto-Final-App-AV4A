@@ -1,38 +1,425 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Pestaña temporal: se reemplaza cuando se implemente la feature "products". -->
+<!-- Pestaña "Productos": catálogo con selector Productos · Categorías · Proveedores. -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
              xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.products.Presentation.ViewModels"
+             xmlns:entities="clr-namespace:AppFinalAv4A.Features.products.Domain.Entities"
+             xmlns:catvm="clr-namespace:AppFinalAv4A.Features.categories.Presentation.ViewModels"
+             xmlns:cat="clr-namespace:AppFinalAv4A.Features.categories.Domain.Entities"
+             xmlns:supvm="clr-namespace:AppFinalAv4A.Features.suppliers.Presentation.ViewModels"
+             xmlns:sup="clr-namespace:AppFinalAv4A.Features.suppliers.Domain.Entities"
              x:Class="AppFinalAv4A.Features.products.Presentation.Screens.ProductsScreen"
+             x:DataType="vm:CatalogViewModel"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource PageBackground}">
 
-    <VerticalStackLayout VerticalOptions="Center"
-                         HorizontalOptions="Center"
-                         Padding="24"
-                         Spacing="12">
-        <Border WidthRequest="88"
-                HeightRequest="88"
-                HorizontalOptions="Center"
-                BackgroundColor="{StaticResource Surface}"
-                StrokeThickness="0"
-                StrokeShape="RoundRectangle 28">
-            <Label FontFamily="MaterialSymbols"
-                   Text="{x:Static ui:Icons.Products}"
-                   FontSize="42"
-                   TextColor="{StaticResource Primary}"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center"/>
+    <ContentPage.Behaviors>
+        <toolkit:StatusBarBehavior StatusBarColor="{StaticResource PageBackground}" StatusBarStyle="DarkContent"/>
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Encabezado -->
+        <Grid Padding="20,20,20,12" ColumnDefinitions="*,Auto">
+            <Label Text="{i18n:T 'Catalog'}" Style="{StaticResource InvPageTitle}" VerticalOptions="Center"/>
+            <Border Grid.Column="1" Style="{StaticResource InvRoundButton}" IsVisible="{Binding IsProductsSection}">
+                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Import}"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Products.ImportCommand}"/>
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+
+        <!-- Selector de sección -->
+        <Border Grid.Row="1" Margin="20,0,20,12" BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="4">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+            <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="0,8" BackgroundColor="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsProductsSection}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{i18n:T 'Products'}" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource Tertiary}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsProductsSection}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource White}"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectSectionCommand}" CommandParameter="Products"/>
+                </Border.GestureRecognizers>
+            </Border>
+            <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="0,8" BackgroundColor="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsCategoriesSection}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{i18n:T 'Categories'}" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource Tertiary}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsCategoriesSection}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource White}"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectSectionCommand}" CommandParameter="Categories"/>
+                </Border.GestureRecognizers>
+            </Border>
+            <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="0,8" BackgroundColor="Transparent">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSuppliersSection}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{i18n:T 'Suppliers'}" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource Tertiary}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSuppliersSection}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource White}"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectSectionCommand}" CommandParameter="Suppliers"/>
+                </Border.GestureRecognizers>
+            </Border>
+            </Grid>
         </Border>
-        <Label Text="{i18n:T 'Products'}"
-               FontSize="22"
-               FontAttributes="Bold"
-               TextColor="{StaticResource Navy}"
-               HorizontalOptions="Center"/>
-        <Label Text="{i18n:T 'This section is under construction.'}"
-               FontSize="14"
-               TextColor="{StaticResource TextMuted}"
-               HorizontalTextAlignment="Center"/>
-    </VerticalStackLayout>
+
+        <!-- ═══ Sección: Products ═══ -->
+        <Grid Grid.Row="2" IsVisible="{Binding IsProductsSection}">
+            <Grid BindingContext="{Binding Products}" x:DataType="vm:ProductListViewModel" RowDefinitions="Auto,Auto,Auto,*">
+
+                <Border Style="{StaticResource InvField}" Margin="20,0,20,10">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Search}" FontSize="20" TextColor="{StaticResource TabUnselected}"/>
+                        <Entry Grid.Column="1" Style="{StaticResource InvEntry}" Text="{Binding SearchText}"
+                               Placeholder="{i18n:T 'Search by name or barcode'}" ClearButtonVisibility="WhileEditing"/>
+                        <!-- Escanear con la cámara -->
+                        <Border Grid.Column="2" WidthRequest="36" HeightRequest="36" VerticalOptions="Center"
+                                BackgroundColor="{StaticResource Surface}" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                            <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Scan}" FontSize="20"/>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ScanCommand}"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,0,0,10">
+                    <HorizontalStackLayout Spacing="8" Padding="20,0">
+                        <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                                Padding="12,5" BackgroundColor="{StaticResource White}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsAllFilter}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{i18n:T 'All'}" FontSize="12" TextColor="{StaticResource Tertiary}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsAllFilter}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter=""/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                                Padding="12,5" BackgroundColor="{StaticResource White}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsPerishableFilter}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{i18n:T 'Perishable'}" FontSize="12" TextColor="{StaticResource Tertiary}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsPerishableFilter}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Perishable"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                                Padding="12,5" BackgroundColor="{StaticResource White}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsElectronicFilter}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{i18n:T 'Electronic'}" FontSize="12" TextColor="{StaticResource Tertiary}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsElectronicFilter}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Electronic"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                                Padding="12,5" BackgroundColor="{StaticResource White}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsClothingFilter}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{i18n:T 'Clothing'}" FontSize="12" TextColor="{StaticResource Tertiary}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsClothingFilter}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Clothing"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+                <Border Grid.Row="2" Style="{StaticResource InvErrorBox}" Margin="20,0,20,10" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+                </Border>
+
+                <RefreshView Grid.Row="3" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}"
+                             RefreshColor="{StaticResource Primary}">
+                    <CollectionView ItemsSource="{Binding Items}"
+                                    SelectionMode="Single"
+                                    SelectedItem="{Binding SelectedItem}">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="30,40" Spacing="8">
+                                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+                                <Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="14"
+                                       TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                                <!-- Código escaneado que no existe: crearlo -->
+                                <Button Text="{Binding CreateFromSearchText}" Style="{StaticResource InvSecondaryButton}"
+                                        Margin="0,8,0,0" IsVisible="{Binding CanCreateFromSearch}"
+                                        Command="{Binding CreateFromSearchCommand}"/>
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.Footer>
+                            <BoxView HeightRequest="90" Color="Transparent"/>
+                        </CollectionView.Footer>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="entities:Product">
+
+                                <SwipeView Margin="20,0" BackgroundColor="Transparent">
+                                    <SwipeView.RightItems>
+                                        <SwipeItems Mode="Reveal">
+                                            <SwipeItem Text="{i18n:T 'Delete'}"
+                                                       BackgroundColor="{StaticResource Critical}"
+                                                       Invoked="OnDeleteInvoked">
+                                                <SwipeItem.IconImageSource>
+                                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="{x:Static ui:Icons.Delete}" Color="White" Size="22"/>
+                                                </SwipeItem.IconImageSource>
+                                            </SwipeItem>
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+                                    <Border Style="{StaticResource InvCard}" Padding="12,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Style="{StaticResource InvIconBox}">
+                                                <Label Style="{StaticResource InvIcon}" Text="{Binding Icon}" FontSize="20"/>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                                <Label Style="{StaticResource InvItemTitle}" Text="{Binding Name}"/>
+                                                <Label Style="{StaticResource InvItemSubtitle}" Text="{Binding Subtitle}"/>
+                                                <Label Style="{StaticResource InvItemSubtitle}" Text="{Binding ExtraInfo}" TextColor="{StaticResource Primary}"/>
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="2" VerticalOptions="Center" StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 10" Padding="10,3"
+                                                    BackgroundColor="{StaticResource Surface}">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding StockStatus}" Value="{x:Static entities:StockStatus.Low}">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource WarningBackground}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding StockStatus}" Value="{x:Static entities:StockStatus.Out}">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource CriticalBackground}"/>
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Label Text="{Binding Stock}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Tertiary}">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding StockStatus}" Value="{x:Static entities:StockStatus.Low}">
+                                                            <Setter Property="TextColor" Value="{StaticResource WarningText}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding StockStatus}" Value="{x:Static entities:StockStatus.Out}">
+                                                            <Setter Property="TextColor" Value="{StaticResource Critical}"/>
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </RefreshView>
+            </Grid>
+        </Grid>
+
+        <!-- ═══ Sección: Categories ═══ -->
+        <Grid Grid.Row="2" IsVisible="{Binding IsCategoriesSection}">
+            <Grid BindingContext="{Binding Categories}" x:DataType="catvm:CategoryListViewModel" RowDefinitions="Auto,Auto,Auto,*">
+
+                <Border Style="{StaticResource InvField}" Margin="20,0,20,10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Search}" FontSize="20" TextColor="{StaticResource TabUnselected}"/>
+                        <Entry Grid.Column="1" Style="{StaticResource InvEntry}" Text="{Binding SearchText}"
+                               Placeholder="{i18n:T 'Search categories'}" ClearButtonVisibility="WhileEditing"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource InvErrorBox}" Margin="20,0,20,10" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+                </Border>
+
+                <RefreshView Grid.Row="3" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}"
+                             RefreshColor="{StaticResource Primary}">
+                    <CollectionView ItemsSource="{Binding Items}"
+                                    SelectionMode="Single"
+                                    SelectedItem="{Binding SelectedItem}">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="30,40" Spacing="8">
+                                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+                                <Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="14"
+                                       TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.Footer>
+                            <BoxView HeightRequest="90" Color="Transparent"/>
+                        </CollectionView.Footer>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="cat:Category">
+
+                                <SwipeView Margin="20,0" BackgroundColor="Transparent">
+                                    <SwipeView.RightItems>
+                                        <SwipeItems Mode="Reveal">
+                                            <SwipeItem Text="{i18n:T 'Delete'}"
+                                                       BackgroundColor="{StaticResource Critical}"
+                                                       Invoked="OnDeleteInvoked">
+                                                <SwipeItem.IconImageSource>
+                                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="{x:Static ui:Icons.Delete}" Color="White" Size="22"/>
+                                                </SwipeItem.IconImageSource>
+                                            </SwipeItem>
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+                                    <Border Style="{StaticResource InvCard}" Padding="12,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Style="{StaticResource InvIconBox}">
+                                                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Category}" FontSize="20"/>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                                <Label Style="{StaticResource InvItemTitle}" Text="{Binding Name}"/>
+                                                <Label Style="{StaticResource InvItemSubtitle}" Text="{Binding Description}"/>
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.ChevronRight}"
+                                                   FontSize="20" TextColor="{StaticResource TabUnselected}"/>
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </RefreshView>
+            </Grid>
+        </Grid>
+
+        <!-- ═══ Sección: Suppliers ═══ -->
+        <Grid Grid.Row="2" IsVisible="{Binding IsSuppliersSection}">
+            <Grid BindingContext="{Binding Suppliers}" x:DataType="supvm:SupplierListViewModel" RowDefinitions="Auto,Auto,Auto,*">
+
+                <Border Style="{StaticResource InvField}" Margin="20,0,20,10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Search}" FontSize="20" TextColor="{StaticResource TabUnselected}"/>
+                        <Entry Grid.Column="1" Style="{StaticResource InvEntry}" Text="{Binding SearchText}"
+                               Placeholder="{i18n:T 'Search suppliers'}" ClearButtonVisibility="WhileEditing"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource InvErrorBox}" Margin="20,0,20,10" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+                </Border>
+
+                <RefreshView Grid.Row="3" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}"
+                             RefreshColor="{StaticResource Primary}">
+                    <CollectionView ItemsSource="{Binding Items}"
+                                    SelectionMode="Single"
+                                    SelectedItem="{Binding SelectedItem}">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout Padding="30,40" Spacing="8">
+                                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+                                <Label Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="14"
+                                       TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                        <CollectionView.Footer>
+                            <BoxView HeightRequest="90" Color="Transparent"/>
+                        </CollectionView.Footer>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="sup:Supplier">
+
+                                <SwipeView Margin="20,0" BackgroundColor="Transparent">
+                                    <SwipeView.RightItems>
+                                        <SwipeItems Mode="Reveal">
+                                            <SwipeItem Text="{i18n:T 'Delete'}"
+                                                       BackgroundColor="{StaticResource Critical}"
+                                                       Invoked="OnDeleteInvoked">
+                                                <SwipeItem.IconImageSource>
+                                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="{x:Static ui:Icons.Delete}" Color="White" Size="22"/>
+                                                </SwipeItem.IconImageSource>
+                                            </SwipeItem>
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+                                    <Border Style="{StaticResource InvCard}" Padding="12,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Style="{StaticResource InvIconBox}">
+                                                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Supplier}" FontSize="20"/>
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                                <Label Style="{StaticResource InvItemTitle}" Text="{Binding Name}"/>
+                                                <Label Style="{StaticResource InvItemSubtitle}" Text="{Binding ContactInfo}"/>
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2" Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.ChevronRight}"
+                                                   FontSize="20" TextColor="{StaticResource TabUnselected}"/>
+                                        </Grid>
+                                    </Border>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </RefreshView>
+            </Grid>
+        </Grid>
+
+        <!-- Botón flotante: crear en la sección activa -->
+        <Border Grid.Row="2" Style="{StaticResource InvFab}">
+            <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Add}" FontSize="28" TextColor="{StaticResource White}"/>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding NewCommand}"/>
+            </Border.GestureRecognizers>
+        </Border>
+    </Grid>
 </ContentPage>

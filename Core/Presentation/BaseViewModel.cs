@@ -4,6 +4,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AppFinalAv4A.Core.Presentation;
 
+/// <summary>
+/// Clase base abstracta de los ViewModels que consumen la API:
+/// estado de carga, mensaje de error y traducción de excepciones a texto.
+/// </summary>
 public abstract partial class BaseViewModel : ObservableObject
 {
     protected BaseViewModel(ILocalizationService localization)
@@ -25,11 +29,13 @@ public abstract partial class BaseViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
+    /// <summary>Mensaje genérico de la pantalla cuando el error no es de la API.</summary>
     protected abstract string DefaultErrorMessage { get; }
 
+    /// <summary>Convierte una excepción en un mensaje para el usuario.</summary>
     protected virtual string ResolveErrorMessage(Exception ex) => ex switch
     {
-        ApiException api => api.Message,
+        ApiException api => api.FullMessage,
         _ => DefaultErrorMessage
     };
 

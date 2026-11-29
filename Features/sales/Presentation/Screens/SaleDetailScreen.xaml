@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Detalle de una venta (SaleDetailScreen?id=...). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.sales.Presentation.ViewModels"
+             xmlns:entities="clr-namespace:AppFinalAv4A.Features.sales.Domain.Entities"
+             x:Class="AppFinalAv4A.Features.sales.Presentation.Screens.SaleDetailScreen"
+             x:DataType="vm:SaleDetailViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <CollectionView ItemsSource="{Binding Lines}" SelectionMode="None">
+        <CollectionView.ItemsLayout>
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+        </CollectionView.ItemsLayout>
+
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="20,16,20,10" Spacing="14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Style="{StaticResource InvRoundButton}">
+                        <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoBackCommand}"/>
+                        </Border.GestureRecognizers>
+                    </Border>
+                    <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource InvPageTitle}" FontSize="20" VerticalOptions="Center"/>
+                </Grid>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+                <Border Style="{StaticResource InvErrorBox}" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+                </Border>
+
+                <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="18,14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding DateText}" FontSize="13" TextColor="{StaticResource PrimaryLight}"/>
+                            <Label Text="{Binding TotalText}" FontSize="28" FontAttributes="Bold" TextColor="{StaticResource White}"/>
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" VerticalOptions="Center" BackgroundColor="{StaticResource Tertiary}"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="14,8">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding UnitsCount}" FontSize="18" FontAttributes="Bold"
+                                       TextColor="{StaticResource White}" HorizontalOptions="Center"/>
+                                <Label Text="{i18n:T 'units'}" FontSize="11" TextColor="{StaticResource PrimaryLight}" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Label Text="{i18n:T 'Products'}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Navy}"/>
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="entities:SaleLine">
+                <Border Style="{StaticResource InvCard}" Margin="20,0" Padding="12,10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout>
+                            <Label Style="{StaticResource InvItemTitle}" Text="{Binding ProductName}"/>
+                            <Label Style="{StaticResource InvItemSubtitle}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding Quantity}"/>
+                                        <Span Text=" × "/>
+                                        <Span Text="{Binding UnitPriceText}"/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding SubtotalText}" FontSize="15" FontAttributes="Bold"
+                               TextColor="{StaticResource Navy}" VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <BoxView HeightRequest="30" Color="Transparent"/>
+        </CollectionView.Footer>
+    </CollectionView>
+</ContentPage>

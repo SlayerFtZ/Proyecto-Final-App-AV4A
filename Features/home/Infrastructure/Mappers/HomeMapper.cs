@@ -7,7 +7,7 @@ public static class HomeMapper
 {
     public static DaySummary ToEntity(DaySummaryDataModel model, DateOnly today)
     {
-        
+        // Lista del tipo base: cada elemento es OutOfStock, LowStock o Expiry.
         var alerts = new List<AlertItem>();
 
         foreach (var p in model.LowStockProducts)
@@ -20,6 +20,7 @@ public static class HomeMapper
         foreach (var p in model.ExpiringProducts)
             alerts.Add(new ExpiryAlert(p.ProductId, p.Name, p.ExpirationDate, today));
 
+        // Priority es virtual: cada tipo de alerta decide su orden.
         var ordered = alerts
             .OrderBy(a => a.Priority)
             .ThenBy(a => a.ProductName, StringComparer.CurrentCultureIgnoreCase)

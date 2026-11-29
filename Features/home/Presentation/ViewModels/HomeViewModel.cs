@@ -8,6 +8,8 @@ using AppFinalAv4A.Features.auth.Domain.Repositories;
 using AppFinalAv4A.Features.home.Domain.Entities;
 using AppFinalAv4A.Features.home.Domain.Repositories;
 using AppFinalAv4A.Features.Shared.Presentation.Screens;
+using AppFinalAv4A.Features.sales.Presentation.Screens;
+using AppFinalAv4A.Features.reports.Presentation.Screens;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -21,6 +23,8 @@ public partial class HomeViewModel : BaseViewModel
     readonly IHomeRepository _homeRepository;
     readonly IAuthRepository _authRepository;
 
+    // Recurso compartido: evita dos cargas a la vez (OnAppearing + "jalar para refrescar").
+    // 0 = libre, 1 = cargando. Se modifica solo con Interlocked.
     int _loadInProgress;
 
     IReadOnlyList<AlertItem> _allAlerts = Array.Empty<AlertItem>();
@@ -35,6 +39,7 @@ public partial class HomeViewModel : BaseViewModel
         _authRepository = authRepository;
     }
 
+    /// <summary>Alertas visibles (polimórficas: OutOfStock / LowStock / Expiry).</summary>
     public ObservableCollection<AlertItem> Alerts { get; } = new();
 
     public ObservableCollection<TopSeller> TopSellers { get; } = new();
@@ -70,6 +75,8 @@ public partial class HomeViewModel : BaseViewModel
 
     protected override string DefaultErrorMessage => T("Couldn't load today's summary.");
 
+    // ── Carga ────────────────────────────────────────────────────────────────
+
     [RelayCommand]
     private Task LoadAsync() => LoadSummaryAsync();
 
@@ -88,7 +95,7 @@ public partial class HomeViewModel : BaseViewModel
 
     async Task LoadSummaryAsync()
     {
-      
+        // Si ya hay una carga en curso, no se lanza otra.
         if (Interlocked.CompareExchange(ref _loadInProgress, 1, 0) == 1)
             return;
 
@@ -96,7 +103,7 @@ public partial class HomeViewModel : BaseViewModel
         {
             await MainThread.InvokeOnMainThreadAsync(() =>
             {
-                IsBusy = !HasLoaded; 
+                IsBusy = !HasLoaded;   // spinner solo la primera vez
                 ErrorMessage = null;
             });
 
@@ -107,10 +114,11 @@ public partial class HomeViewModel : BaseViewModel
                 return;
             }
 
-    
+            // async/await: la petición HTTP no congela la interfaz.
             var summary = await _homeRepository.GetDaySummaryAsync().ConfigureAwait(false);
 
-           
+            // Después de ConfigureAwait(false) seguimos en un hilo de fondo:
+            // la UI y las colecciones enlazadas solo se tocan desde el hilo principal.
             await MainThread.InvokeOnMainThreadAsync(() => Apply(session, summary));
         }
         catch (ApiException ex) when (ex.IsUnauthorized)
@@ -161,6 +169,8 @@ public partial class HomeViewModel : BaseViewModel
         Alerts.ReplaceWith(visible);
     }
 
+    // ── Acciones ─────────────────────────────────────────────────────────────
+
     [RelayCommand]
     private void ToggleAlerts()
     {
@@ -169,7 +179,7 @@ public partial class HomeViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private Task OpenNewSaleAsync() => Shell.Current.GoToAsync("//SalesScreen");
+    private Task OpenNewSaleAsync() => Shell.Current.GoToAsync(nameof(NewSaleScreen));
 
     [RelayCommand]
     private Task OpenProductsAsync() => Shell.Current.GoToAsync("//ProductsScreen");
@@ -177,13 +187,15 @@ public partial class HomeViewModel : BaseViewModel
     [RelayCommand]
     private Task OpenProfileAsync() => Shell.Current.GoToAsync("//ProfileScreen");
 
+    // Navegación con parámetros: ComingSoonScreen recibe "feature" por query.
     [RelayCommand]
     private Task OpenScannerAsync()
         => Shell.Current.GoToAsync($"{nameof(ComingSoonScreen)}?feature=scanner");
 
     [RelayCommand]
-    private Task OpenReportsAsync()
-        => Shell.Current.GoToAsync($"{nameof(ComingSoonScreen)}?feature=reports");
+    private Task OpenReportsAsync() => Shell.Current.GoToAsync(nameof(ReportsScreen));
+
+    // ── Auxiliares ───────────────────────────────────────────────────────────
 
     static Task GoToLoginAsync()
         => MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync("//LoginScreen"));

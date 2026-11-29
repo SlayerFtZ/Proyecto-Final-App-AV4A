@@ -147,3 +147,371 @@ msgid "Expires in {0} day"
 msgid_plural "Expires in {0} days"
 msgstr[0] "Expires in {0} day"
 msgstr[1] "Expires in {0} days"
+
+msgid " valid · "
+msgstr " valid · "
+
+msgid " with errors"
+msgstr " with errors"
+
+msgid "8 to 14 digits"
+msgstr "8 to 14 digits"
+
+msgid "All"
+msgstr "All"
+
+msgid "Barcode"
+msgstr "Barcode"
+
+msgid "CSV file with these columns:"
+msgstr "CSV file with these columns:"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Catalog"
+msgstr "Catalog"
+
+msgid "Categories"
+msgstr "Categories"
+
+msgid "Category"
+msgstr "Category"
+
+msgid "Choose CSV file"
+msgstr "Choose CSV file"
+
+msgid "Choose a CSV file"
+msgstr "Choose a CSV file"
+
+msgid "Choose a category"
+msgstr "Choose a category"
+
+msgid "Choose a category and a supplier."
+msgstr "Choose a category and a supplier."
+
+msgid "Choose a supplier"
+msgstr "Choose a supplier"
+
+msgid "Choose the expiration date."
+msgstr "Choose the expiration date."
+
+msgid "Clothing"
+msgstr "Clothing"
+
+msgid "Couldn't load categories."
+msgstr "Couldn't load categories."
+
+msgid "Couldn't load products."
+msgstr "Couldn't load products."
+
+msgid "Couldn't load suppliers."
+msgstr "Couldn't load suppliers."
+
+msgid "Couldn't read the file."
+msgstr "Couldn't read the file."
+
+msgid "Couldn't save the category."
+msgstr "Couldn't save the category."
+
+msgid "Couldn't save the product."
+msgstr "Couldn't save the product."
+
+msgid "Couldn't save the supplier."
+msgstr "Couldn't save the supplier."
+
+msgid "Create at least one category and one supplier before adding products."
+msgstr "Create at least one category and one supplier before adding products."
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Delete category"
+msgstr "Delete category"
+
+msgid "Delete product"
+msgstr "Delete product"
+
+msgid "Delete supplier"
+msgstr "Delete supplier"
+
+msgid "Description (optional)"
+msgstr "Description (optional)"
+
+msgid "Done: {0} of {1} products saved."
+msgstr "Done: {0} of {1} products saved."
+
+msgid "Edit category"
+msgstr "Edit category"
+
+msgid "Edit product"
+msgstr "Edit product"
+
+msgid "Edit supplier"
+msgstr "Edit supplier"
+
+msgid "Electronic"
+msgstr "Electronic"
+
+msgid "Email (optional)"
+msgstr "Email (optional)"
+
+msgid "Enter a price greater than 0."
+msgstr "Enter a price greater than 0."
+
+msgid "Expiration date"
+msgstr "Expiration date"
+
+msgid "Expired on {0}"
+msgstr "Expired on {0}"
+
+msgid "Expires {0}"
+msgstr "Expires {0}"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Import cancelled. {0} products were saved before stopping."
+msgstr "Import cancelled. {0} products were saved before stopping."
+
+msgid "Import products"
+msgstr "Import products"
+
+msgid "Minimum"
+msgstr "Minimum"
+
+msgid "Minimum stock must be 0 or more."
+msgstr "Minimum stock must be 0 or more."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name is required."
+msgstr "Name is required."
+
+msgid "New category"
+msgstr "New category"
+
+msgid "New product"
+msgstr "New product"
+
+msgid "New supplier"
+msgstr "New supplier"
+
+msgid "No categories yet. Tap + to add one."
+msgstr "No categories yet. Tap + to add one."
+
+msgid "No products found."
+msgstr "No products found."
+
+msgid "No suppliers yet. Tap + to add one."
+msgstr "No suppliers yet. Tap + to add one."
+
+msgid "No warranty"
+msgstr "No warranty"
+
+msgid "Perishable"
+msgstr "Perishable"
+
+msgid "Phone (optional)"
+msgstr "Phone (optional)"
+
+msgid "Price"
+msgstr "Price"
+
+msgid "Row "
+msgstr "Row "
+
+msgid "Rows with errors"
+msgstr "Rows with errors"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Search by name or barcode"
+msgstr "Search by name or barcode"
+
+msgid "Search categories"
+msgstr "Search categories"
+
+msgid "Search suppliers"
+msgstr "Search suppliers"
+
+msgid "Size"
+msgstr "Size"
+
+msgid "Size is required."
+msgstr "Size is required."
+
+msgid "Size {0}"
+msgstr "Size {0}"
+
+msgid "Stock"
+msgstr "Stock"
+
+msgid "Stock must be 0 or more."
+msgstr "Stock must be 0 or more."
+
+msgid "Supplier"
+msgstr "Supplier"
+
+msgid "Suppliers"
+msgstr "Suppliers"
+
+msgid "The barcode must have 8 to 14 digits."
+msgstr "The barcode must have 8 to 14 digits."
+
+msgid "The email is not valid."
+msgstr "The email is not valid."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Type: Perecedero, Electronico or Ropa. Category and supplier by name. Date: yyyy-MM-dd."
+msgstr "Type: Perecedero, Electronico or Ropa. Category and supplier by name. Date: yyyy-MM-dd."
+
+msgid "Warranty (months)"
+msgstr "Warranty (months)"
+
+msgid "Warranty months must be 0 or more."
+msgstr "Warranty months must be 0 or more."
+
+msgid "{0} of {1} · {2} saved · {3} with errors"
+msgstr "{0} of {1} · {2} saved · {3} with errors"
+
+msgid "{0} rows ready to import"
+msgstr "{0} rows ready to import"
+
+msgid "{0} month warranty"
+msgid_plural "{0} months warranty"
+msgstr[0] "{0} month warranty"
+msgstr[1] "{0} months warranty"
+
+msgid "This device can't scan barcodes."
+msgstr "This device can't scan barcodes."
+
+msgid "Allow camera access in your phone settings to scan barcodes."
+msgstr "Allow camera access in your phone settings to scan barcodes."
+
+msgid "Camera permission"
+msgstr "Camera permission"
+
+msgid "Scan barcode"
+msgstr "Scan barcode"
+
+msgid "Point the camera at the barcode. It reads by itself."
+msgstr "Point the camera at the barcode. It reads by itself."
+
+msgid "Create product {0}"
+msgstr "Create product {0}"
+
+msgid "Today"
+msgstr "Today"
+
+msgid "sales"
+msgstr "sales"
+
+msgid "Recent sales"
+msgstr "Recent sales"
+
+msgid "Couldn't load sales."
+msgstr "Couldn't load sales."
+
+msgid "No sales yet. Tap + to register one."
+msgstr "No sales yet. Tap + to register one."
+
+msgid "Sale "
+msgstr "Sale "
+
+msgid "Search product to add"
+msgstr "Search product to add"
+
+msgid "No products match your search."
+msgstr "No products match your search."
+
+msgid " · stock "
+msgstr " · stock "
+
+msgid " each"
+msgstr " each"
+
+msgid "Scan a barcode or search a product to add it."
+msgstr "Scan a barcode or search a product to add it."
+
+msgid "Total · "
+msgstr "Total · "
+
+msgid " items"
+msgstr " items"
+
+msgid "Charge"
+msgstr "Charge"
+
+msgid "Couldn't register the sale."
+msgstr "Couldn't register the sale."
+
+msgid "No product with barcode {0}."
+msgstr "No product with barcode {0}."
+
+msgid "{0} is out of stock."
+msgstr "{0} is out of stock."
+
+msgid "Only {0} in stock of {1}."
+msgstr "Only {0} in stock of {1}."
+
+msgid "Sale {0} saved for {1}."
+msgstr "Sale {0} saved for {1}."
+
+msgid "Sale completed"
+msgstr "Sale completed"
+
+msgid "Couldn't load the sale."
+msgstr "Couldn't load the sale."
+
+msgid "Sale {0}"
+msgstr "Sale {0}"
+
+msgid "Couldn't load the report."
+msgstr "Couldn't load the report."
+
+msgid "Total sold: {0} · {1} units"
+msgstr "Total sold: {0} · {1} units"
+
+msgid "{0} products to restock from {1} suppliers"
+msgstr "{0} products to restock from {1} suppliers"
+
+msgid "{0} sales · {1}"
+msgstr "{0} sales · {1}"
+
+msgid "{0} products"
+msgstr "{0} products"
+
+msgid "By category"
+msgstr "By category"
+
+msgid "Low stock"
+msgstr "Low stock"
+
+msgid "Sales detail"
+msgstr "Sales detail"
+
+msgid "No data yet."
+msgstr "No data yet."
+
+msgid "No products with low stock."
+msgstr "No products with low stock."
+
+msgid "No sales in this date range."
+msgstr "No sales in this date range."
+
+msgid "No products yet."
+msgstr "No products yet."
+
+msgid " units sold"
+msgstr " units sold"
+
+msgid " · minimum "
+msgstr " · minimum "
+
+msgid "stock "
+msgstr "stock "

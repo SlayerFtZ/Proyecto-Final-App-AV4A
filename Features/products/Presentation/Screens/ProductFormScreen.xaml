@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.products.Presentation.ViewModels"
+             x:Class="AppFinalAv4A.Features.products.Presentation.Screens.ProductFormScreen"
+             x:DataType="vm:ProductFormViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="14">
+
+            <!-- Encabezado -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Style="{StaticResource InvRoundButton}">
+                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelCommand}"/>
+                    </Border.GestureRecognizers>
+                </Border>
+                <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource InvPageTitle}" FontSize="20" VerticalOptions="Center"/>
+            </Grid>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+
+            <!-- Aviso: faltan categorías o proveedores -->
+            <Border Style="{StaticResource InvErrorBox}" BackgroundColor="{StaticResource WarningBackground}" IsVisible="{Binding IsMissingCatalog}">
+                <Label Text="{i18n:T 'Create at least one category and one supplier before adding products.'}"
+                       FontSize="13" TextColor="{StaticResource WarningText}"/>
+            </Border>
+
+            <!-- Tipo de producto -->
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Type'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="4">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                    <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="0,8" BackgroundColor="Transparent">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsPerishable}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{i18n:T 'Perishable'}" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource Tertiary}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsPerishable}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectTypeCommand}" CommandParameter="Perishable"/>
+                        </Border.GestureRecognizers>
+                    </Border>
+                    <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="0,8" BackgroundColor="Transparent">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsElectronic}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{i18n:T 'Electronic'}" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource Tertiary}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsElectronic}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectTypeCommand}" CommandParameter="Electronic"/>
+                        </Border.GestureRecognizers>
+                    </Border>
+                    <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="0,8" BackgroundColor="Transparent">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsClothing}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{i18n:T 'Clothing'}" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource Tertiary}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsClothing}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource White}"/>
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectTypeCommand}" CommandParameter="Clothing"/>
+                        </Border.GestureRecognizers>
+                    </Border>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Barcode'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}" Padding="12,0,6,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Text="{Binding Barcode}" Style="{StaticResource InvEntry}" Keyboard="Numeric" Placeholder="{i18n:T '8 to 14 digits'}"/>
+                        <!-- Leer el código con la cámara -->
+                        <Border Grid.Column="1" WidthRequest="38" HeightRequest="38" VerticalOptions="Center"
+                                BackgroundColor="{StaticResource Surface}" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                            <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Scan}" FontSize="20"/>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ScanBarcodeCommand}"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Name'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Name}" Style="{StaticResource InvEntry}"/>
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Description (optional)'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Description}" Style="{StaticResource InvEntry}"/>
+                </Border>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+            <VerticalStackLayout Grid.Column="0">
+                <Label Text="{i18n:T 'Price'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Price}" Style="{StaticResource InvEntry}" Keyboard="Numeric" Placeholder="0.00"/>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1">
+                <Label Text="{i18n:T 'Stock'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Stock}" Style="{StaticResource InvEntry}" Keyboard="Numeric"/>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="2">
+                <Label Text="{i18n:T 'Minimum'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding MinimumStock}" Style="{StaticResource InvEntry}" Keyboard="Numeric"/>
+                </Border>
+            </VerticalStackLayout>
+            </Grid>
+
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Category'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Picker ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                            Title="{i18n:T 'Choose a category'}" Style="{StaticResource InvPicker}"/>
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Supplier'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Picker ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}"
+                            Title="{i18n:T 'Choose a supplier'}" Style="{StaticResource InvPicker}"/>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Dato propio de cada tipo -->
+            <Border Style="{StaticResource InvCard}" BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="14,12">
+                <VerticalStackLayout Spacing="4">
+                    <VerticalStackLayout IsVisible="{Binding IsPerishable}">
+                        <Label Text="{i18n:T 'Expiration date'}" Style="{StaticResource InvFieldLabel}" TextColor="{StaticResource Tertiary}"/>
+                        <Border Style="{StaticResource InvField}">
+                            <DatePicker Date="{Binding ExpirationDate}" Format="dd/MM/yyyy" TextColor="{StaticResource Navy}" BackgroundColor="Transparent"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout IsVisible="{Binding IsElectronic}">
+                        <Label Text="{i18n:T 'Warranty (months)'}" Style="{StaticResource InvFieldLabel}" TextColor="{StaticResource Tertiary}"/>
+                        <Border Style="{StaticResource InvField}">
+                            <Entry Text="{Binding WarrantyMonths}" Keyboard="Numeric" Style="{StaticResource InvEntry}"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout IsVisible="{Binding IsClothing}">
+                        <Label Text="{i18n:T 'Size'}" Style="{StaticResource InvFieldLabel}" TextColor="{StaticResource Tertiary}"/>
+                        <Border Style="{StaticResource InvField}">
+                            <Entry Text="{Binding Size}" Style="{StaticResource InvEntry}" Placeholder="S, M, L, 28, Única"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Error (validación local o del backend) -->
+            <Border Style="{StaticResource InvErrorBox}" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+            </Border>
+
+            <Button Text="{i18n:T 'Save'}" Style="{StaticResource InvPrimaryButton}" Margin="0,6,0,0"
+                    Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotSaving}"/>
+            <ActivityIndicator IsRunning="{Binding IsSaving}" IsVisible="{Binding IsSaving}" Color="{StaticResource Primary}"/>
+            <Button Text="{i18n:T 'Delete product'}" Style="{StaticResource InvDangerButton}"
+                    Command="{Binding DeleteCommand}" IsVisible="{Binding IsEditing}" IsEnabled="{Binding IsNotSaving}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

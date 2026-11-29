@@ -13,5 +13,8 @@ public interface IAppDialogService
 
     Task<bool> ConfirmLogoutAsync();
 
+    /// <summary>Confirma la eliminación de un registro (producto, categoría, proveedor).</summary>
+    Task<bool> ConfirmDeleteAsync(string itemName);
+
     Task ShowLanguageUpdatedAsync(string languageName);
 }

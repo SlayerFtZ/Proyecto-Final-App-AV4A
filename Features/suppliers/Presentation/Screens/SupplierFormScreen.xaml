@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.suppliers.Presentation.ViewModels"
+             x:Class="AppFinalAv4A.Features.suppliers.Presentation.Screens.SupplierFormScreen"
+             x:DataType="vm:SupplierFormViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="14">
+
+            <!-- Encabezado -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Style="{StaticResource InvRoundButton}">
+                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelCommand}"/>
+                    </Border.GestureRecognizers>
+                </Border>
+                <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource InvPageTitle}" FontSize="20" VerticalOptions="Center"/>
+            </Grid>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Name'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Name}" Style="{StaticResource InvEntry}"/>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Phone (optional)'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Phone}" Style="{StaticResource InvEntry}" Keyboard="Telephone"/>
+                </Border>
+            </VerticalStackLayout>
+            <VerticalStackLayout>
+                <Label Text="{i18n:T 'Email (optional)'}" Style="{StaticResource InvFieldLabel}"/>
+                <Border Style="{StaticResource InvField}">
+                    <Entry Text="{Binding Email}" Style="{StaticResource InvEntry}" Keyboard="Email"/>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Error (validación local o del backend) -->
+            <Border Style="{StaticResource InvErrorBox}" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+            </Border>
+
+            <Button Text="{i18n:T 'Save'}" Style="{StaticResource InvPrimaryButton}" Margin="0,6,0,0"
+                    Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotSaving}"/>
+            <ActivityIndicator IsRunning="{Binding IsSaving}" IsVisible="{Binding IsSaving}" Color="{StaticResource Primary}"/>
+            <Button Text="{i18n:T 'Delete supplier'}" Style="{StaticResource InvDangerButton}"
+                    Command="{Binding DeleteCommand}" IsVisible="{Binding IsEditing}" IsEnabled="{Binding IsNotSaving}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

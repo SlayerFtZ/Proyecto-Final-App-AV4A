@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Nueva venta: agregar productos escaneando o buscando, ajustar cantidades y cobrar. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.sales.Presentation.ViewModels"
+             xmlns:products="clr-namespace:AppFinalAv4A.Features.products.Domain.Entities"
+             x:Class="AppFinalAv4A.Features.sales.Presentation.Screens.NewSaleScreen"
+             x:DataType="vm:NewSaleViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <!-- Encabezado -->
+        <Grid Padding="20,16,20,12" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Border Style="{StaticResource InvRoundButton}">
+                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CancelCommand}"/>
+                </Border.GestureRecognizers>
+            </Border>
+            <Label Grid.Column="1" Text="{i18n:T 'New sale'}" Style="{StaticResource InvPageTitle}" FontSize="20" VerticalOptions="Center"/>
+        </Grid>
+
+        <!-- Buscar a mano o escanear -->
+        <Grid Grid.Row="1" Padding="20,0,20,10" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Border Style="{StaticResource InvField}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Search}" FontSize="20" TextColor="{StaticResource TabUnselected}"/>
+                    <Entry Grid.Column="1" Style="{StaticResource InvEntry}" Text="{Binding SearchText}"
+                           Placeholder="{i18n:T 'Search product to add'}" ClearButtonVisibility="WhileEditing"/>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" WidthRequest="50" HeightRequest="50" BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 14">
+                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Scan}" TextColor="{StaticResource White}" FontSize="24"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ScanCommand}"/>
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+
+        <!-- Mensajes -->
+        <VerticalStackLayout Grid.Row="2" Padding="20,0">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+            <Border Style="{StaticResource InvErrorBox}" Margin="0,0,0,10" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Sugerencias de búsqueda (tocar = agregar) -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Suggestions}" IsVisible="{Binding IsSearching}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedSuggestion}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="6"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Label Text="{i18n:T 'No products match your search.'}" Margin="30,30" FontSize="14"
+                       TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="products:Product">
+                    <Border Style="{StaticResource InvCard}" Margin="20,0" Padding="12,10">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                            <Border Style="{StaticResource InvIconBox}">
+                                <Label Style="{StaticResource InvIcon}" Text="{Binding Icon}" FontSize="20"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Style="{StaticResource InvItemTitle}" Text="{Binding Name}"/>
+                                <Label Style="{StaticResource InvItemSubtitle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Barcode}"/>
+                                            <Span Text="{i18n:T ' · stock '}"/>
+                                            <Span Text="{Binding Stock}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2" Text="{Binding PriceText}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource Navy}" VerticalOptions="Center"/>
+                            <Label Grid.Column="3" Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Add}" FontSize="22"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Carrito -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Cart}" IsVisible="{Binding ShowCart}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="30,40" Spacing="10">
+                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Cart}" FontSize="48" TextColor="{StaticResource PrimaryLight}"/>
+                    <Label Text="{i18n:T 'Scan a barcode or search a product to add it.'}" FontSize="14"
+                           TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CartLine">
+                    <Border Style="{StaticResource InvCard}" Margin="20,0" Padding="12,10">
+                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="8">
+                            <!-- Producto y precio -->
+                            <VerticalStackLayout>
+                                <Label Style="{StaticResource InvItemTitle}" Text="{Binding Product.Name}"/>
+                                <Label Style="{StaticResource InvItemSubtitle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Product.PriceText}"/>
+                                            <Span Text="{i18n:T ' each'}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" WidthRequest="34" HeightRequest="34" VerticalOptions="Start"
+                                    BackgroundColor="{StaticResource CriticalBackground}" StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Delete}" FontSize="18" TextColor="{StaticResource Critical}"/>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding RemoveCommand}"/>
+                                </Border.GestureRecognizers>
+                            </Border>
+
+                            <!-- Cantidad (− n +) y subtotal -->
+                            <HorizontalStackLayout Grid.Row="1" Spacing="10">
+                                <Border WidthRequest="36" HeightRequest="36" BackgroundColor="{StaticResource Surface}"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Remove}" FontSize="20"/>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding DecreaseCommand}"/>
+                                    </Border.GestureRecognizers>
+                                </Border>
+                                <Label Text="{Binding Quantity}" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource Navy}"
+                                       WidthRequest="32" HorizontalTextAlignment="Center" VerticalOptions="Center"/>
+                                <Border WidthRequest="36" HeightRequest="36" BackgroundColor="{StaticResource Surface}"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 10">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding CanIncrease}" Value="False">
+                                            <Setter Property="Opacity" Value="0.35"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Add}" FontSize="20"/>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding IncreaseCommand}"/>
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding SubtotalText}" FontSize="16" FontAttributes="Bold"
+                                   TextColor="{StaticResource Navy}" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Total y cobrar -->
+        <Border Grid.Row="4" BackgroundColor="{StaticResource White}" Stroke="{StaticResource CardBorder}" StrokeThickness="1"
+                StrokeShape="RoundRectangle 22,22,0,0" Padding="20,14,20,20">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label FontSize="13" TextColor="{StaticResource TextMuted}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{i18n:T 'Total · '}"/>
+                                <Span Text="{Binding UnitsCount}"/>
+                                <Span Text="{i18n:T ' items'}"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Text="{Binding TotalText}" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource Navy}"/>
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="{i18n:T 'Charge'}" Style="{StaticResource InvPrimaryButton}"
+                        WidthRequest="150" Command="{Binding CheckoutCommand}"/>
+            </Grid>
+        </Border>
+        <ActivityIndicator Grid.Row="3" IsRunning="{Binding IsCheckingOut}" IsVisible="{Binding IsCheckingOut}"
+                           Color="{StaticResource Primary}" VerticalOptions="End" Margin="0,0,0,10"/>
+    </Grid>
+</ContentPage>

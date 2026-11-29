@@ -91,7 +91,13 @@ public sealed class AppDialogService : IAppDialogService
         });
     }
 
-    public async Task<bool> ConfirmLogoutAsync()
+    public Task<bool> ConfirmLogoutAsync()
+        => ConfirmAsync("¿Cerrar sesión?", "¿Seguro que quieres cerrar sesión?", confirmText: null);
+
+    public Task<bool> ConfirmDeleteAsync(string itemName)
+        => ConfirmAsync("¿Eliminar?", $"Se eliminará «{itemName}». Esta acción no se puede deshacer.", "Eliminar");
+
+    private async Task<bool> ConfirmAsync(string title, string message, string? confirmText)
     {
         var confirmed = false;
 
@@ -105,10 +111,11 @@ public sealed class AppDialogService : IAppDialogService
             Popup? popup = null;
 
             var content = new ConfirmPopup(
-                "¿Cerrar sesión?",
-                "¿Seguro que quieres cerrar sesión?",
+                title,
+                message,
                 () => popup?.Close(true),
-                () => popup?.Close(false));
+                () => popup?.Close(false),
+                confirmText);
 
             popup = new Popup
             {

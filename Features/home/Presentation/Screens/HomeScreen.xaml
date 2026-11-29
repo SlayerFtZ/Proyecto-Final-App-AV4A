@@ -10,7 +10,7 @@
              x:Class="AppFinalAv4A.Features.home.Presentation.Screens.HomeScreen"
              x:DataType="vm:HomeViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource PageBackground}">
+             BackgroundColor="White">
 
     <ContentPage.Behaviors>
         <toolkit:StatusBarBehavior StatusBarColor="{StaticResource PageBackground}"
@@ -20,7 +20,7 @@
     <ContentPage.Resources>
         <conv:SeverityToColorConverter x:Key="SeverityColor"/>
 
-      
+        <!-- Botón de acceso rápido -->
         <Style x:Key="QuickActionBox" TargetType="Border">
             <Setter Property="HeightRequest" Value="56"/>
             <Setter Property="WidthRequest" Value="56"/>
@@ -60,7 +60,8 @@
                  Command="{Binding RefreshCommand}"
                  RefreshColor="{StaticResource Primary}">
 
-       
+        <!-- Una sola CollectionView: encabezado (resumen + accesos), alertas como ítems
+             y pie (más vendidos). Evita anidar listas dentro de un ScrollView. -->
         <CollectionView ItemsSource="{Binding Alerts}"
                         SelectionMode="None">
 
@@ -68,11 +69,11 @@
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
             </CollectionView.ItemsLayout>
 
-          
+            <!-- ══════════ ENCABEZADO ══════════ -->
             <CollectionView.Header>
-                <VerticalStackLayout Padding="20,20,20,10" Spacing="18">
+                <VerticalStackLayout Padding="20,60,25,10" Spacing="18">
 
-                 
+                    <!-- Saludo, notificaciones y avatar -->
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                         <VerticalStackLayout VerticalOptions="Center" Spacing="2">
                             <Label Text="{Binding TodayText}"
@@ -122,7 +123,7 @@
                                        TextColor="{StaticResource White}"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center"/>
-                               
+                                <!-- Si la foto de Google carga, tapa las iniciales -->
                                 <Image Source="{Binding PictureUrl}" Aspect="AspectFill"/>
                             </Grid>
                             <Border.GestureRecognizers>
@@ -131,10 +132,10 @@
                         </Border>
                     </Grid>
 
-                   
+                    <!-- Tarjeta: resumen del día -->
                     <Border BackgroundColor="{StaticResource Primary}"
                             StrokeThickness="0"
-                            StrokeShape="RoundRectangle 22"
+                            StrokeShape="RoundRectangle 8"
                             Padding="20,18">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="{i18n:T 'Sales today'}"
@@ -179,13 +180,13 @@
                         </VerticalStackLayout>
                     </Border>
 
-                   
+                    <!-- Carga inicial -->
                     <ActivityIndicator IsRunning="{Binding IsBusy}"
                                        IsVisible="{Binding IsBusy}"
                                        Color="{StaticResource Primary}"
                                        HeightRequest="28"/>
 
-                 
+                    <!-- Error con reintento -->
                     <Border IsVisible="{Binding HasError}"
                             BackgroundColor="{StaticResource CriticalBackground}"
                             StrokeThickness="0"
@@ -214,7 +215,7 @@
                         </Grid>
                     </Border>
 
-                 
+                    <!-- Accesos rápidos -->
                     <Grid ColumnDefinitions="*,*,*,*">
                         <VerticalStackLayout Grid.Column="0">
                             <Border Style="{StaticResource QuickActionBox}">
@@ -257,7 +258,7 @@
                         </VerticalStackLayout>
                     </Grid>
 
-               
+                    <!-- Título de alertas -->
                     <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                         <Label Text="{i18n:T 'Alerts'}" Style="{StaticResource SectionTitle}"/>
                         <Label Grid.Column="1"
@@ -272,7 +273,7 @@
                         </Label>
                     </Grid>
 
-            
+                    <!-- Sin alertas -->
                     <Border Style="{StaticResource Card}"
                             IsVisible="{Binding HasNoAlerts}"
                             Padding="14,12">
@@ -291,7 +292,7 @@
                 </VerticalStackLayout>
             </CollectionView.Header>
 
-           
+            <!-- ══════════ ALERTAS (polimorfismo: un DataTemplate para todas) ══════════ -->
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="entities:AlertItem">
                     <Border Style="{StaticResource Card}" Margin="20,0" Padding="12,10">
@@ -334,6 +335,7 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
 
+            <!-- ══════════ PIE: MÁS VENDIDOS ══════════ -->
             <CollectionView.Footer>
                 <VerticalStackLayout Padding="20,18,20,28" Spacing="10">
                     <Label Text="{i18n:T 'Top sellers today'}" Style="{StaticResource SectionTitle}"/>

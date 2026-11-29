@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Reportes: cuatro consultas con JOIN del backend (/api/reportes). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.reports.Presentation.ViewModels"
+             xmlns:entities="clr-namespace:AppFinalAv4A.Features.reports.Domain.Entities"
+             x:Class="AppFinalAv4A.Features.reports.Presentation.Screens.ReportsScreen"
+             x:DataType="vm:ReportsViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+
+        <!-- Encabezado -->
+        <Grid Padding="20,16,20,12" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Border Style="{StaticResource InvRoundButton}">
+                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}"/>
+                </Border.GestureRecognizers>
+            </Border>
+            <Label Grid.Column="1" Text="{i18n:T 'Reports'}" Style="{StaticResource InvPageTitle}" FontSize="20" VerticalOptions="Center"/>
+        </Grid>
+
+        <!-- Selector de reporte -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,0,0,10">
+            <HorizontalStackLayout Spacing="8" Padding="20,0">
+                <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                        Padding="14,6" BackgroundColor="{StaticResource White}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsCategories}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{i18n:T 'By category'}" FontSize="13" TextColor="{StaticResource Tertiary}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsCategories}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource White}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectReportCommand}" CommandParameter="Categories"/>
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                        Padding="14,6" BackgroundColor="{StaticResource White}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsLowStock}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{i18n:T 'Low stock'}" FontSize="13" TextColor="{StaticResource Tertiary}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsLowStock}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource White}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectReportCommand}" CommandParameter="LowStock"/>
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                        Padding="14,6" BackgroundColor="{StaticResource White}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsSales}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{i18n:T 'Sales detail'}" FontSize="13" TextColor="{StaticResource Tertiary}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsSales}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource White}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectReportCommand}" CommandParameter="Sales"/>
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border StrokeThickness="1" Stroke="{StaticResource PrimaryLight}" StrokeShape="RoundRectangle 14"
+                        Padding="14,6" BackgroundColor="{StaticResource White}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsProducts}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{i18n:T 'Products'}" FontSize="13" TextColor="{StaticResource Tertiary}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsProducts}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource White}"/>
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectReportCommand}" CommandParameter="Products"/>
+                    </Border.GestureRecognizers>
+                </Border>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Consulta y resumen -->
+        <Border Grid.Row="2" Margin="20,0,20,10" BackgroundColor="{StaticResource Primary}"
+                StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="16,12">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="{Binding SummaryText}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource White}"/>
+                <Border BackgroundColor="{StaticResource Tertiary}" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                        Padding="8,3" HorizontalOptions="Start">
+                    <Label FontSize="11" TextColor="{StaticResource PrimaryLight}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="JOIN  " FontAttributes="Bold" TextColor="{StaticResource White}"/>
+                                <Span Text="{Binding QueryDescription}"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Border>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Rango de fechas (solo Ventas) -->
+        <Grid Grid.Row="3" Margin="20,0,20,10" ColumnDefinitions="*,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsSales}">
+            <Border Style="{StaticResource InvField}">
+                <DatePicker Date="{Binding FromDate}" Format="dd/MM/yyyy" TextColor="{StaticResource Navy}" BackgroundColor="Transparent"/>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource InvField}">
+                <DatePicker Date="{Binding ToDate}" Format="dd/MM/yyyy" TextColor="{StaticResource Navy}" BackgroundColor="Transparent"/>
+            </Border>
+            <Border Grid.Column="2" WidthRequest="48" HeightRequest="48" BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 12">
+                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Search}" TextColor="{StaticResource White}"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ApplyDatesCommand}"/>
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+
+        <!-- Carga / error -->
+        <VerticalStackLayout Grid.Row="4" Padding="20,0">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+            <Border Style="{StaticResource InvErrorBox}" Margin="0,0,0,10" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- ═══ 1. Total por categoría (barra proporcional) ═══ -->
+        <RefreshView Grid.Row="5" IsVisible="{Binding IsCategories}" IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}" RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding CategoryTotals}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="{i18n:T 'No data yet.'}" Margin="30,30" FontSize="14"
+                           TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="30" Color="Transparent"/>
+                </CollectionView.Footer>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="entities:CategoryTotal">
+                        <Border Style="{StaticResource InvCard}" Margin="20,0" Padding="14,12">
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Category}" Style="{StaticResource InvItemTitle}" FontAttributes="Bold"/>
+                                    <Label Grid.Column="1" Text="{Binding TotalText}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Navy}"/>
+                                </Grid>
+                                <ProgressBar Progress="{Binding Share}" ProgressColor="{StaticResource Primary}" HeightRequest="8"/>
+                                <Label Style="{StaticResource InvItemSubtitle}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding UnitsSold}"/>
+                                            <Span Text="{i18n:T ' units sold'}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- ═══ 2. Stock bajo agrupado por proveedor ═══ -->
+        <RefreshView Grid.Row="5" IsVisible="{Binding IsLowStock}" IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}" RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding LowStockGroups}" IsGrouped="True" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <Label Text="{i18n:T 'No products with low stock.'}" Margin="30,30" FontSize="14"
+                           TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="30" Color="Transparent"/>
+                </CollectionView.Footer>
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate x:DataType="entities:SupplierLowStockGroup">
+                        <Grid Padding="20,14,20,6" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Border Style="{StaticResource InvIconBox}">
+                                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Supplier}" FontSize="20"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding SupplierName}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Navy}"/>
+                                <Label Text="{Binding Contact}" Style="{StaticResource InvItemSubtitle}" IsVisible="{Binding HasContact}"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="entities:LowStockItem">
+                        <Border Style="{StaticResource InvCard}" Margin="20,3" Padding="12,10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding ProductName}" Style="{StaticResource InvItemTitle}"/>
+                                    <Label Style="{StaticResource InvItemSubtitle}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Barcode}"/>
+                                                <Span Text="{i18n:T ' · minimum '}"/>
+                                                <Span Text="{Binding MinimumStock}"/>
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1" VerticalOptions="Center" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                        Padding="10,3" BackgroundColor="{StaticResource WarningBackground}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsOut}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource CriticalBackground}"/>
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding Stock}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource WarningText}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsOut}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Critical}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- ═══ 3. Detalle de ventas agrupado por venta ═══ -->
+        <RefreshView Grid.Row="5" IsVisible="{Binding IsSales}" IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}" RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding SaleGroups}" IsGrouped="True" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <Label Text="{i18n:T 'No sales in this date range.'}" Margin="30,30" FontSize="14"
+                           TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="30" Color="Transparent"/>
+                </CollectionView.Footer>
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate x:DataType="entities:SaleReportGroup">
+                        <Grid Padding="20,14,20,6" ColumnDefinitions="*,Auto">
+                            <Label FontSize="15" TextColor="{StaticResource Navy}" VerticalOptions="Center">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{i18n:T 'Sale '}"/>
+                                        <Span Text="{Binding Folio}" FontAttributes="Bold"/>
+                                        <Span Text=" · " TextColor="{StaticResource TextMuted}"/>
+                                        <Span Text="{Binding DateText}" FontSize="12" TextColor="{StaticResource TextMuted}"/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Grid.Column="1" Text="{Binding TotalText}" FontSize="15" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}" VerticalOptions="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="entities:SaleDetailItem">
+                        <Border Style="{StaticResource InvCard}" Margin="20,3" Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding ProductName}" Style="{StaticResource InvItemTitle}"/>
+                                    <Label Style="{StaticResource InvItemSubtitle}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Quantity}"/>
+                                                <Span Text=" × "/>
+                                                <Span Text="{Binding UnitPriceText}"/>
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding SubtotalText}" FontSize="14" TextColor="{StaticResource Navy}"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- ═══ 4. Productos con categoría y proveedor ═══ -->
+        <RefreshView Grid.Row="5" IsVisible="{Binding IsProducts}" IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}" RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Products}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.EmptyView>
+                    <Label Text="{i18n:T 'No products yet.'}" Margin="30,30" FontSize="14"
+                           TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center"/>
+                </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="30" Color="Transparent"/>
+                </CollectionView.Footer>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="entities:ProductDetailItem">
+                        <Border Style="{StaticResource InvCard}" Margin="20,0" Padding="12,10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="1">
+                                    <Label Text="{Binding Name}" Style="{StaticResource InvItemTitle}"/>
+                                    <Label Text="{Binding Relations}" Style="{StaticResource InvItemSubtitle}" TextColor="{StaticResource Primary}"/>
+                                    <Label Style="{StaticResource InvItemSubtitle}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Type}"/>
+                                                <Span Text=" · "/>
+                                                <Span Text="{Binding Barcode}"/>
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" HorizontalOptions="End">
+                                    <Label Text="{Binding PriceText}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Navy}"
+                                           HorizontalTextAlignment="End"/>
+                                    <Label FontSize="12" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="End">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsLow}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource WarningText}"/>
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{i18n:T 'stock '}"/>
+                                                <Span Text="{Binding Stock}"/>
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

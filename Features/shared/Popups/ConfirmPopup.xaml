@@ -50,7 +50,8 @@
                             HeightRequest="48"
                             Clicked="OnCancelClicked"/>
 
-                    <Button Grid.Column="1"
+                    <Button x:Name="ConfirmButton"
+                            Grid.Column="1"
                             Text="Cerrar sesión"
                             TextColor="White"
                             BackgroundColor="#DC2626"
