@@ -42,6 +42,13 @@ using AppFinalAv4A.Features.reports.Domain.Repositories;
 using AppFinalAv4A.Features.reports.Infrastructure.Repositories;
 using AppFinalAv4A.Features.reports.Presentation.Screens;
 using AppFinalAv4A.Features.reports.Presentation.ViewModels;
+using AppFinalAv4A.Features.scanner.Domain.Repositories;
+using AppFinalAv4A.Features.scanner.Infrastructure.Repositories;
+using AppFinalAv4A.Features.scanner.Presentation.Services;
+using AppFinalAv4A.Features.summary.Domain.Repositories;
+using AppFinalAv4A.Features.summary.Infrastructure.Repositories;
+using AppFinalAv4A.Features.summary.Presentation.Screens;
+using AppFinalAv4A.Features.summary.Presentation.ViewModels;
 using AppFinalAv4A.Features.Shared.Presentation.Screens;
 using AppFinalAv4A.Features.Shared.Presentation.ViewModels;
 namespace AppFinalAv4A;
@@ -124,6 +131,13 @@ public static class MauiProgram
 		builder.Services.AddTransient<ReportsViewModel>();
 		builder.Services.AddTransient<ReportsScreen>();
 
+		// Foto de producto con IA de visión
+		builder.Services.AddSingleton<IScannerRepository, ScannerRepositoryImpl>();
+		builder.Services.AddSingleton<IPhotoService, PhotoService>();
+		// Resumen del día con IA
+		builder.Services.AddSingleton<ISummaryRepository, SummaryRepositoryImpl>();
+		builder.Services.AddTransient<SummaryViewModel>();
+		builder.Services.AddTransient<SummaryScreen>();
 		// Pantalla "próximamente"
 		builder.Services.AddTransient<ComingSoonViewModel>();
 		builder.Services.AddTransient<ComingSoonScreen>();

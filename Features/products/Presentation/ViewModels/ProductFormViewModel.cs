@@ -5,6 +5,10 @@ using AppFinalAv4A.Features.categories.Domain.Entities;
 using AppFinalAv4A.Features.categories.Domain.Repositories;
 using AppFinalAv4A.Features.products.Domain.Entities;
 using AppFinalAv4A.Features.products.Domain.Repositories;
+using AppFinalAv4A.Core.Network;
+using AppFinalAv4A.Features.scanner.Domain.Entities;
+using AppFinalAv4A.Features.scanner.Domain.Repositories;
+using AppFinalAv4A.Features.scanner.Presentation.Services;
 using AppFinalAv4A.Features.Shared.Presentation.Dialogs.Interfaces;
 using AppFinalAv4A.Features.Shared.Presentation.Scanner;
 using AppFinalAv4A.Features.suppliers.Domain.Entities;
@@ -22,8 +26,11 @@ public sealed class ProductFormViewModel : CatalogFormViewModel<Product, Product
     readonly ICategoryRepository _categories;
     readonly ISupplierRepository _suppliers;
     readonly IBarcodeScannerService _scanner;
+    readonly IScannerRepository _vision;
+    readonly IPhotoService _photos;
 
     ProductType _type = ProductType.Perishable;
+    bool _isAnalyzing;
     string _barcode = string.Empty;
     string _name = string.Empty;
     string? _description;
@@ -41,6 +48,8 @@ public sealed class ProductFormViewModel : CatalogFormViewModel<Product, Product
         ICategoryRepository categories,
         ISupplierRepository suppliers,
         IBarcodeScannerService scanner,
+        IScannerRepository vision,
+        IPhotoService photos,
         IAppDialogService dialogs,
         ILocalizationService loc)
         : base(repository, dialogs, loc)
@@ -48,8 +57,11 @@ public sealed class ProductFormViewModel : CatalogFormViewModel<Product, Product
         _categories = categories;
         _suppliers = suppliers;
         _scanner = scanner;
+        _vision = vision;
+        _photos = photos;
         SelectTypeCommand = new RelayCommand<string>(SelectType);
         ScanBarcodeCommand = new AsyncRelayCommand(ScanBarcodeAsync);
+        AnalyzePhotoCommand = new AsyncRelayCommand(AnalyzePhotoAsync);
     }
 
     /// <summary>Lee el código con la cámara y llena el campo.</summary>
@@ -60,6 +72,78 @@ public sealed class ProductFormViewModel : CatalogFormViewModel<Product, Product
         var code = await _scanner.ScanAsync();
         if (!string.IsNullOrEmpty(code))
             Barcode = code;
+    }
+
+    /// <summary>Toma una foto y rellena el formulario con la sugerencia de la IA de visión.</summary>
+    public IAsyncRelayCommand AnalyzePhotoCommand { get; }
+
+    public bool IsAnalyzing
+    {
+        get => _isAnalyzing;
+        private set
+        {
+            if (SetProperty(ref _isAnalyzing, value))
+            {
+                OnPropertyChanged(nameof(IsNotAnalyzing));
+                OnPropertyChanged(nameof(AnalyzeText));
+            }
+        }
+    }
+
+    public bool IsNotAnalyzing => !IsAnalyzing;
+    public string AnalyzeText => IsAnalyzing ? T("Analyzing photo...") : T("Fill in with AI from a photo");
+
+    async Task AnalyzePhotoAsync()
+    {
+        if (IsAnalyzing)
+            return;
+
+        try
+        {
+            var photo = await _photos.TakePhotoAsync();
+            if (photo is null)
+                return;   // el usuario canceló
+
+            IsAnalyzing = true;
+            ErrorMessage = null;
+
+            var suggestion = await _vision.AnalyzePhotoAsync(photo);
+            if (!suggestion.HasData)
+            {
+                ErrorMessage = T("The AI couldn't recognize the product. Try another photo.");
+                return;
+            }
+            ApplySuggestion(suggestion);
+        }
+        catch (PermissionException)
+        {
+            ErrorMessage = T("Allow camera access in your phone settings to take photos.");
+        }
+        catch (ApiException ex) when (ex.IsUnauthorized)
+        {
+            await Shell.Current.GoToAsync("//LoginScreen");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex is ApiException ? ResolveErrorMessage(ex) : T("Couldn't analyze the photo.");
+        }
+        finally
+        {
+            IsAnalyzing = false;
+        }
+    }
+
+    void ApplySuggestion(ProductSuggestion suggestion)
+    {
+        if (suggestion.Name is not null)
+            Name = suggestion.Name;
+        if (suggestion.Description is not null)
+            Description = suggestion.Description;
+        if (suggestion.Type is { } type)
+            SelectType(type.ToString());
+        if (suggestion.CategoryId is { } categoryId
+            && Categories.FirstOrDefault(c => c.Id == categoryId) is { } category)
+            SelectedCategory = category;
     }
 
     // Llega desde la búsqueda: ProductFormScreen?barcode=7501...

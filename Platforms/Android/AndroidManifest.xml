@@ -11,4 +11,10 @@
 	<!-- Cámara para escanear códigos de barras -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
+	<!-- MediaPicker: tomar fotos con la app de cámara (Android 11+) -->
+	<queries>
+		<intent>
+			<action android:name="android.media.action.IMAGE_CAPTURE" />
+		</intent>
+	</queries>
 </manifest>

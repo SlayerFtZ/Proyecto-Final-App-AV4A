@@ -7,9 +7,14 @@ using AppFinalAv4A.Features.auth.Domain.Entities;
 using AppFinalAv4A.Features.auth.Domain.Repositories;
 using AppFinalAv4A.Features.home.Domain.Entities;
 using AppFinalAv4A.Features.home.Domain.Repositories;
+using AppFinalAv4A.Features.products.Domain.Repositories;
+using AppFinalAv4A.Features.products.Presentation.Screens;
+using AppFinalAv4A.Features.Shared.Presentation.Dialogs.Interfaces;
+using AppFinalAv4A.Features.Shared.Presentation.Scanner;
 using AppFinalAv4A.Features.Shared.Presentation.Screens;
 using AppFinalAv4A.Features.sales.Presentation.Screens;
 using AppFinalAv4A.Features.reports.Presentation.Screens;
+using AppFinalAv4A.Features.summary.Presentation.Screens;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,6 +27,9 @@ public partial class HomeViewModel : BaseViewModel
 
     readonly IHomeRepository _homeRepository;
     readonly IAuthRepository _authRepository;
+    readonly IProductRepository _products;
+    readonly IBarcodeScannerService _scanner;
+    readonly IAppDialogService _dialogs;
 
     // Recurso compartido: evita dos cargas a la vez (OnAppearing + "jalar para refrescar").
     // 0 = libre, 1 = cargando. Se modifica solo con Interlocked.
@@ -32,11 +40,17 @@ public partial class HomeViewModel : BaseViewModel
     public HomeViewModel(
         IHomeRepository homeRepository,
         IAuthRepository authRepository,
+        IProductRepository products,
+        IBarcodeScannerService scanner,
+        IAppDialogService dialogs,
         ILocalizationService localization)
         : base(localization)
     {
         _homeRepository = homeRepository;
         _authRepository = authRepository;
+        _products = products;
+        _scanner = scanner;
+        _dialogs = dialogs;
     }
 
     /// <summary>Alertas visibles (polimórficas: OutOfStock / LowStock / Expiry).</summary>
@@ -187,13 +201,40 @@ public partial class HomeViewModel : BaseViewModel
     [RelayCommand]
     private Task OpenProfileAsync() => Shell.Current.GoToAsync("//ProfileScreen");
 
-    // Navegación con parámetros: ComingSoonScreen recibe "feature" por query.
+    // Lee un código de barras: si el producto existe abre su ficha; si no, abre el formulario
+    // de producto nuevo con el código ya escrito (ProductFormScreen?barcode=...).
     [RelayCommand]
-    private Task OpenScannerAsync()
-        => Shell.Current.GoToAsync($"{nameof(ComingSoonScreen)}?feature=scanner");
+    private async Task OpenScannerAsync()
+    {
+        var code = await _scanner.ScanAsync();
+        if (string.IsNullOrEmpty(code))
+            return;
+
+        try
+        {
+            var products = await _products.GetAllAsync();
+            var found = products.FirstOrDefault(p => p.Barcode == code);
+
+            await (found is null
+                ? Shell.Current.GoToAsync($"{nameof(ProductFormScreen)}?barcode={Uri.EscapeDataString(code)}")
+                : Shell.Current.GoToAsync($"{nameof(ProductFormScreen)}?id={found.Id}"));
+        }
+        catch (ApiException ex) when (ex.IsUnauthorized)
+        {
+            await _authRepository.SingOutAsync();
+            await GoToLoginAsync();
+        }
+        catch (Exception ex)
+        {
+            await _dialogs.ShowErrorAsync(ex is ApiException ? ResolveErrorMessage(ex) : T("Couldn't look up the product."));
+        }
+    }
 
     [RelayCommand]
     private Task OpenReportsAsync() => Shell.Current.GoToAsync(nameof(ReportsScreen));
+
+    [RelayCommand]
+    private Task OpenSummaryAsync() => Shell.Current.GoToAsync(nameof(SummaryScreen));
 
     // ── Auxiliares ───────────────────────────────────────────────────────────
 

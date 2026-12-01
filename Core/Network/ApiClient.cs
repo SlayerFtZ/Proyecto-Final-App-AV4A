@@ -37,6 +37,18 @@ public sealed class ApiClient : IApiClient
         where TResponse : class
         => SendAsync<TResponse>(HttpMethod.Put, path, JsonContent.Create(body, options: JsonOptions), authorize: true, ct);
 
+    public Task<TResponse> PostFileAsync<TResponse>(
+        string path, string fieldName, string fileName, string contentType, byte[] content,
+        TimeSpan? timeout = null, CancellationToken ct = default)
+        where TResponse : class
+    {
+        var file = new ByteArrayContent(content);
+        file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+
+        var form = new MultipartFormDataContent { { file, fieldName, fileName } };
+        return SendAsync<TResponse>(HttpMethod.Post, path, form, authorize: true, ct, timeout);
+    }
+
     public async Task DeleteAsync(string path, CancellationToken ct = default)
     {
         using var response = await SendRawAsync(HttpMethod.Delete, path, content: null, authorize: true, ct)
@@ -46,17 +58,19 @@ public sealed class ApiClient : IApiClient
     // ── Privados ──────────────────────────────────────────────────────────────
 
     async Task<TResponse> SendAsync<TResponse>(
-        HttpMethod method, string path, HttpContent? content, bool authorize, CancellationToken ct)
+        HttpMethod method, string path, HttpContent? content, bool authorize, CancellationToken ct,
+        TimeSpan? timeout = null)
         where TResponse : class
     {
-        using var response = await SendRawAsync(method, path, content, authorize, ct).ConfigureAwait(false);
+        using var response = await SendRawAsync(method, path, content, authorize, ct, timeout).ConfigureAwait(false);
 
         return await response.Content.ReadFromJsonAsync<TResponse>(JsonOptions, ct).ConfigureAwait(false)
                ?? throw new ApiException(response.StatusCode, "La respuesta del servidor llegó vacía.");
     }
 
     async Task<HttpResponseMessage> SendRawAsync(
-        HttpMethod method, string path, HttpContent? content, bool authorize, CancellationToken ct)
+        HttpMethod method, string path, HttpContent? content, bool authorize, CancellationToken ct,
+        TimeSpan? timeout = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(BaseUri, path)) { Content = content };
 
@@ -70,13 +84,13 @@ public sealed class ApiClient : IApiClient
         }
 
         // Tiempo límite propio, sin perder la cancelación que venga del llamador.
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(ApiConfig.RequestTimeout);
+        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeoutSource.CancelAfter(timeout ?? ApiConfig.RequestTimeout);
 
         HttpResponseMessage response;
         try
         {
-            response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+            response = await _http.SendAsync(request, timeoutSource.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

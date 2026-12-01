@@ -32,6 +32,13 @@
                        FontSize="13" TextColor="{StaticResource WarningText}"/>
             </Border>
 
+            <!-- Rellenar con IA a partir de una foto -->
+            <Button Text="{Binding AnalyzeText}"
+                    Command="{Binding AnalyzePhotoCommand}"
+                    IsEnabled="{Binding IsNotAnalyzing}"
+                    Style="{StaticResource InvSecondaryButton}"/>
+            <ActivityIndicator IsRunning="{Binding IsAnalyzing}" IsVisible="{Binding IsAnalyzing}" Color="{StaticResource Primary}"/>
+
             <!-- Tipo de producto -->
             <VerticalStackLayout>
                 <Label Text="{i18n:T 'Type'}" Style="{StaticResource InvFieldLabel}"/>

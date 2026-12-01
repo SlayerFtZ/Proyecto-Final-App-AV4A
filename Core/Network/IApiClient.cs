@@ -18,4 +18,13 @@ public interface IApiClient
         where TResponse : class;
 
     Task DeleteAsync(string path, CancellationToken ct = default);
+
+    /// <summary>
+    /// Envía un archivo como multipart/form-data (campo <paramref name="fieldName"/>).
+    /// <paramref name="timeout"/> reemplaza el tiempo límite por defecto (útil para llamadas de IA).
+    /// </summary>
+    Task<TResponse> PostFileAsync<TResponse>(
+        string path, string fieldName, string fileName, string contentType, byte[] content,
+        TimeSpan? timeout = null, CancellationToken ct = default)
+        where TResponse : class;
 }

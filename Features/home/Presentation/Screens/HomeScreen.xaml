@@ -216,7 +216,7 @@
                     </Border>
 
                     <!-- Accesos rápidos -->
-                    <Grid ColumnDefinitions="*,*,*,*">
+                    <Grid ColumnDefinitions="*,*,*,*,*">
                         <VerticalStackLayout Grid.Column="0">
                             <Border Style="{StaticResource QuickActionBox}">
                                 <Label Style="{StaticResource QuickActionIcon}" Text="{x:Static ui:Icons.NewSale}"/>
@@ -254,6 +254,16 @@
                             <Label Style="{StaticResource QuickActionLabel}" Text="{i18n:T 'Reports'}"/>
                             <VerticalStackLayout.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OpenReportsCommand}"/>
+                            </VerticalStackLayout.GestureRecognizers>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="4">
+                            <Border Style="{StaticResource QuickActionBox}">
+                                <Label Style="{StaticResource QuickActionIcon}" Text="{x:Static ui:Icons.File}"/>
+                            </Border>
+                            <Label Style="{StaticResource QuickActionLabel}" Text="{i18n:T 'AI summary'}"/>
+                            <VerticalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenSummaryCommand}"/>
                             </VerticalStackLayout.GestureRecognizers>
                         </VerticalStackLayout>
                     </Grid>

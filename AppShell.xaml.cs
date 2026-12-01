@@ -5,6 +5,7 @@ using AppFinalAv4A.Features.categories.Presentation.Screens;
 using AppFinalAv4A.Features.suppliers.Presentation.Screens;
 using AppFinalAv4A.Features.sales.Presentation.Screens;
 using AppFinalAv4A.Features.reports.Presentation.Screens;
+using AppFinalAv4A.Features.summary.Presentation.Screens;
 
 namespace AppFinalAv4A;
 
@@ -29,5 +30,7 @@ public partial class AppShell : Shell
 
     // Reportes con JOIN
     Routing.RegisterRoute(nameof(ReportsScreen), typeof(ReportsScreen));
+    // Resumen del día con IA + historial
+    Routing.RegisterRoute(nameof(SummaryScreen), typeof(SummaryScreen));
 }
 }
