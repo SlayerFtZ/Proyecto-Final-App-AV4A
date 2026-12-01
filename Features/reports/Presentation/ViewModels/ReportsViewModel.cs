@@ -5,6 +5,7 @@ using AppFinalAv4A.Core.Network;
 using AppFinalAv4A.Core.Presentation;
 using AppFinalAv4A.Features.reports.Domain.Entities;
 using AppFinalAv4A.Features.reports.Domain.Repositories;
+using AppFinalAv4A.Features.Shared.Presentation.Files;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -27,12 +28,14 @@ public partial class ReportsViewModel : BaseViewModel
     static readonly CultureInfo MoneyCulture = new("es-MX");
 
     readonly IReportRepository _reports;
+    readonly IFileExportService _files;
     readonly HashSet<ReportKind> _loaded = new();
     int _loadInProgress;
 
-    public ReportsViewModel(IReportRepository reports, ILocalizationService loc) : base(loc)
+    public ReportsViewModel(IReportRepository reports, IFileExportService files, ILocalizationService loc) : base(loc)
     {
         _reports = reports;
+        _files = files;
     }
 
     public ObservableCollection<CategoryTotal> CategoryTotals { get; } = new();
@@ -42,7 +45,7 @@ public partial class ReportsViewModel : BaseViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCategories), nameof(IsLowStock), nameof(IsSales), nameof(IsProducts),
-                              nameof(QueryDescription))]
+                              nameof(QueryDescription), nameof(CanExport))]
     private ReportKind report = ReportKind.Categories;
 
     [ObservableProperty] private DateTime? fromDate = DateTime.Today.AddDays(-7);
@@ -54,6 +57,9 @@ public partial class ReportsViewModel : BaseViewModel
     public bool IsLowStock => Report == ReportKind.LowStock;
     public bool IsSales => Report == ReportKind.Sales;
     public bool IsProducts => Report == ReportKind.Products;
+
+    /// <summary>El reporte de productos con categoría y proveedor no tiene PDF en el backend.</summary>
+    public bool CanExport => Report != ReportKind.Products;
 
     /// <summary>Qué consulta hay detrás (para explicarlo en pantalla).</summary>
     public string QueryDescription => Report switch
@@ -90,6 +96,23 @@ public partial class ReportsViewModel : BaseViewModel
         if (FromDate > ToDate)
             (FromDate, ToDate) = (ToDate, FromDate);
         return LoadAsync(force: true);
+    }
+
+    [RelayCommand]
+    private Task ExportPdfAsync()
+    {
+        var kind = Report;
+        var from = DateOnly.FromDateTime(FromDate ?? DateTime.Today.AddDays(-7));
+        var to = DateOnly.FromDateTime(ToDate ?? DateTime.Today);
+        if (from > to)
+            (from, to) = (to, from);
+
+        return RunExportAsync(_files, () => kind switch
+        {
+            ReportKind.Categories => _reports.GetTotalsByCategoryPdfAsync(),
+            ReportKind.LowStock => _reports.GetLowStockBySupplierPdfAsync(),
+            _ => _reports.GetSaleDetailsPdfAsync(from, to)
+        });
     }
 
     [RelayCommand]

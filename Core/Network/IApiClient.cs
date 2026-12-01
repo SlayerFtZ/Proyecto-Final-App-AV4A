@@ -19,6 +19,9 @@ public interface IApiClient
 
     Task DeleteAsync(string path, CancellationToken ct = default);
 
+    /// <summary>Descarga un archivo (GET) con su nombre sugerido por el servidor.</summary>
+    Task<DownloadedFile> GetFileAsync(string path, TimeSpan? timeout = null, CancellationToken ct = default);
+
     /// <summary>
     /// Envía un archivo como multipart/form-data (campo <paramref name="fieldName"/>).
     /// <paramref name="timeout"/> reemplaza el tiempo límite por defecto (útil para llamadas de IA).

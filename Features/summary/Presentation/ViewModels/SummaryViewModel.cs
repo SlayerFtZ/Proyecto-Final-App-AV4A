@@ -3,6 +3,7 @@ using AppFinalAv4A.Core.Localization;
 using AppFinalAv4A.Core.Network;
 using AppFinalAv4A.Core.Presentation;
 using AppFinalAv4A.Features.summary.Domain.Entities;
+using AppFinalAv4A.Features.Shared.Presentation.Files;
 using AppFinalAv4A.Features.summary.Domain.Repositories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,13 +17,15 @@ namespace AppFinalAv4A.Features.summary.Presentation.ViewModels;
 public partial class SummaryViewModel : BaseViewModel
 {
     readonly ISummaryRepository _summaries;
+    readonly IFileExportService _files;
 
     // Evita dos operaciones a la vez (carga del historial / generación). 0 = libre, 1 = ocupado.
     int _operationInProgress;
 
-    public SummaryViewModel(ISummaryRepository summaries, ILocalizationService loc) : base(loc)
+    public SummaryViewModel(ISummaryRepository summaries, IFileExportService files, ILocalizationService loc) : base(loc)
     {
         _summaries = summaries;
+        _files = files;
     }
 
     public ObservableCollection<SummaryHistoryItem> History { get; } = new();
@@ -100,6 +103,9 @@ public partial class SummaryViewModel : BaseViewModel
             Interlocked.Exchange(ref _operationInProgress, 0);
         }
     }
+
+    [RelayCommand]
+    private Task ExportPdfAsync() => RunExportAsync(_files, () => _summaries.GetPdfAsync());
 
     [RelayCommand]
     private Task GoBackAsync() => Shell.Current.GoToAsync("..");

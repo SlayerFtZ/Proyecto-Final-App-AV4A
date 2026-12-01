@@ -24,6 +24,9 @@ public sealed class SaleRepositoryImpl : ISaleRepository
     public async Task<Sale> GetByIdAsync(int id, CancellationToken ct = default)
         => ToEntity(await _api.GetAsync<SaleModel>($"{Path}/{id}", ct).ConfigureAwait(false));
 
+    public Task<DownloadedFile> GetTicketPdfAsync(int id, CancellationToken ct = default)
+        => _api.GetFileAsync($"{Path}/{id}/ticket", TimeSpan.FromSeconds(60), ct);
+
     public async Task<Sale> CreateAsync(IReadOnlyList<SaleItemInput> items, CancellationToken ct = default)
     {
         var request = new SaleRequestModel

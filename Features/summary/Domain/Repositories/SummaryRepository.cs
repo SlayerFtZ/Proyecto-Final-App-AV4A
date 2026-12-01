@@ -1,3 +1,4 @@
+using AppFinalAv4A.Core.Network;
 using AppFinalAv4A.Features.summary.Domain.Entities;
 
 namespace AppFinalAv4A.Features.summary.Domain.Repositories;
@@ -10,4 +11,7 @@ public interface ISummaryRepository
 
     /// <summary>GET /api/resumen/historial: últimos 10 resúmenes, el más reciente primero.</summary>
     Task<IReadOnlyList<SummaryHistoryItem>> GetHistoryAsync(CancellationToken ct = default);
+
+    /// <summary>GET /api/resumen/pdf: ventas, alertas y más vendidos del día (no llama a la IA).</summary>
+    Task<DownloadedFile> GetPdfAsync(CancellationToken ct = default);
 }

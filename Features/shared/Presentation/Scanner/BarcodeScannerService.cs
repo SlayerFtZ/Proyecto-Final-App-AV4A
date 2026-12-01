@@ -39,9 +39,14 @@ public sealed class BarcodeScannerService : IBarcodeScannerService
         // La pantalla completa el TaskCompletionSource al leer un código o al cerrarse.
         var result = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        await MainThread.InvokeOnMainThreadAsync(
-            () => Shell.Current.Navigation.PushModalAsync(new BarcodeScannerScreen(result)));
+        var screen = new BarcodeScannerScreen(result);
+        await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.Navigation.PushModalAsync(screen));
 
-        return await result.Task;
+        var code = await result.Task;
+
+        // Quien llama suele navegar a otra pantalla con el código. Si lo hace mientras el modal aún
+        // se cierra, Shell restaura la navegación anterior y descarta la pantalla nueva (volvía a Home).
+        await Task.WhenAny(screen.Closed, Task.Delay(TimeSpan.FromSeconds(3)));
+        return code;
     }
 }

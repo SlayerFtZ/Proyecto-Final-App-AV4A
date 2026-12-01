@@ -10,6 +10,9 @@ namespace AppFinalAv4A.Features.reports.Infrastructure.Repositories;
 public sealed class ReportRepositoryImpl : IReportRepository
 {
     const string Base = "api/reportes";
+
+    // Generar un PDF grande (hasta 5000 filas) tarda más que una consulta normal.
+    static readonly TimeSpan PdfTimeout = TimeSpan.FromSeconds(60);
     readonly IApiClient _api;
 
     public ReportRepositoryImpl(IApiClient api) => _api = api;
@@ -64,6 +67,15 @@ public sealed class ReportRepositoryImpl : IReportRepository
                 r.Tipo, r.CategoriaNombre, r.ProveedorNombre))
             .ToList();
     }
+
+    public Task<DownloadedFile> GetTotalsByCategoryPdfAsync(CancellationToken ct = default)
+        => _api.GetFileAsync($"{Base}/total-por-categoria/pdf", PdfTimeout, ct);
+
+    public Task<DownloadedFile> GetLowStockBySupplierPdfAsync(CancellationToken ct = default)
+        => _api.GetFileAsync($"{Base}/stock-bajo-por-proveedor/pdf", PdfTimeout, ct);
+
+    public Task<DownloadedFile> GetSaleDetailsPdfAsync(DateOnly from, DateOnly to, CancellationToken ct = default)
+        => _api.GetFileAsync($"{Base}/ventas-detalle/pdf?desde={from:yyyy-MM-dd}&hasta={to:yyyy-MM-dd}", PdfTimeout, ct);
 
     /// <summary>LocalDateTime de Java → DateTime (recorta a 7 decimales).</summary>
     static DateTime ParseDate(string text)

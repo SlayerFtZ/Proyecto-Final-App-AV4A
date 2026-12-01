@@ -18,8 +18,10 @@
         <Setter Property="StrokeThickness" Value="1"/>
     </Style>
 
+    <!-- Sin fondo propio: un BoxView con Color="Transparent" (pies de lista) debe verse transparente.
+         Los demás BoxView definen su Color y lo pintan encima. -->
     <Style TargetType="BoxView">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 
     <Style TargetType="Button">

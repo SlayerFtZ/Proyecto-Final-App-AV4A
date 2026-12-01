@@ -3,6 +3,7 @@ using AppFinalAv4A.Core.Localization;
 using AppFinalAv4A.Core.Presentation;
 using AppFinalAv4A.Features.sales.Domain.Entities;
 using AppFinalAv4A.Features.sales.Domain.Repositories;
+using AppFinalAv4A.Features.Shared.Presentation.Files;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,9 +13,14 @@ namespace AppFinalAv4A.Features.sales.Presentation.ViewModels;
 public partial class SaleDetailViewModel : BaseViewModel, IQueryAttributable
 {
     readonly ISaleRepository _sales;
+    readonly IFileExportService _files;
     int _saleId;
 
-    public SaleDetailViewModel(ISaleRepository sales, ILocalizationService loc) : base(loc) => _sales = sales;
+    public SaleDetailViewModel(ISaleRepository sales, IFileExportService files, ILocalizationService loc) : base(loc)
+    {
+        _sales = sales;
+        _files = files;
+    }
 
     public ObservableCollection<SaleLine> Lines { get; } = new();
 
@@ -58,6 +64,10 @@ public partial class SaleDetailViewModel : BaseViewModel, IQueryAttributable
             IsBusy = false;
         }
     }
+
+    [RelayCommand]
+    private Task ExportPdfAsync()
+        => _saleId > 0 ? RunExportAsync(_files, () => _sales.GetTicketPdfAsync(_saleId)) : Task.CompletedTask;
 
     [RelayCommand]
     private Task GoBackAsync() => Shell.Current.GoToAsync("..");

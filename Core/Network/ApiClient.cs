@@ -49,6 +49,31 @@ public sealed class ApiClient : IApiClient
         return SendAsync<TResponse>(HttpMethod.Post, path, form, authorize: true, ct, timeout);
     }
 
+    public async Task<DownloadedFile> GetFileAsync(string path, TimeSpan? timeout = null, CancellationToken ct = default)
+    {
+        using var response = await SendRawAsync(HttpMethod.Get, path, content: null, authorize: true, ct, timeout)
+            .ConfigureAwait(false);
+
+        var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+        var disposition = response.Content.Headers.ContentDisposition;
+        var name = disposition?.FileNameStar ?? disposition?.FileName;
+        return new DownloadedFile(
+            SafeFileName(name, path),
+            response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream",
+            bytes);
+    }
+
+    /// <summary>Nombre apto para guardar en disco: sin comillas, rutas ni caracteres inválidos.</summary>
+    static string SafeFileName(string? headerName, string path)
+    {
+        var name = Path.GetFileName((headerName ?? string.Empty).Trim('"'));
+        if (string.IsNullOrWhiteSpace(name))
+            name = Path.GetFileName(path.Split('?')[0]) + ".pdf";
+        foreach (var invalid in Path.GetInvalidFileNameChars())
+            name = name.Replace(invalid, '_');
+        return name;
+    }
+
     public async Task DeleteAsync(string path, CancellationToken ct = default)
     {
         using var response = await SendRawAsync(HttpMethod.Delete, path, content: null, authorize: true, ct)

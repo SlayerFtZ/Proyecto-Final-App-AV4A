@@ -15,7 +15,7 @@
     <Grid RowDefinitions="Auto,*">
 
         <!-- Encabezado -->
-        <Grid Padding="20,16,20,12" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <Grid Padding="20,16,20,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
             <Border Style="{StaticResource InvRoundButton}">
                 <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Back}"/>
                 <Border.GestureRecognizers>
@@ -24,6 +24,17 @@
             </Border>
             <Label Grid.Column="1" Text="{i18n:T 'AI summary'}" Style="{StaticResource InvPageTitle}"
                    FontSize="20" VerticalOptions="Center"/>
+            <!-- Exportar a PDF (abre la vista previa) -->
+            <Grid Grid.Column="2" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                <Border Style="{StaticResource InvRoundButton}" IsVisible="{Binding IsNotExporting}">
+                    <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.File}"/>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ExportPdfCommand}"/>
+                    </Border.GestureRecognizers>
+                </Border>
+                <ActivityIndicator IsRunning="{Binding IsExporting}" IsVisible="{Binding IsExporting}"
+                                   Color="{StaticResource Primary}" WidthRequest="26" HeightRequest="26"/>
+            </Grid>
         </Grid>
 
         <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}"

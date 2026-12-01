@@ -1,5 +1,6 @@
 using AppFinalAv4A.Core.Localization;
 using AppFinalAv4A.Core.Network;
+using AppFinalAv4A.Features.Shared.Presentation.Files;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AppFinalAv4A.Core.Presentation;
@@ -25,7 +26,12 @@ public abstract partial class BaseViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasError))]
     private string? errorMessage;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNotExporting))]
+    private bool isExporting;
+
     public bool IsNotBusy => !IsBusy;
+    public bool IsNotExporting => !IsExporting;
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
@@ -40,4 +46,33 @@ public abstract partial class BaseViewModel : ObservableObject
     };
 
     protected string T(string text) => Localization.GetString(text);
+
+    /// <summary>
+    /// Descarga un archivo de la API y abre su vista previa (desde ahí se descarga o se comparte).
+    /// Los errores quedan en <see cref="ErrorMessage"/>; si la sesión expiró vuelve al login.
+    /// </summary>
+    protected async Task RunExportAsync(IFileExportService files, Func<Task<DownloadedFile>> download)
+    {
+        if (IsExporting)
+            return;
+
+        try
+        {
+            IsExporting = true;
+            ErrorMessage = null;
+            await files.PreviewAsync(await download());
+        }
+        catch (ApiException ex) when (ex.IsUnauthorized)
+        {
+            await Shell.Current.GoToAsync("//LoginScreen");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex is ApiException ? ResolveErrorMessage(ex) : T("Couldn't export the PDF.");
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
 }

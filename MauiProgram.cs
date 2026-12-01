@@ -42,6 +42,7 @@ using AppFinalAv4A.Features.reports.Domain.Repositories;
 using AppFinalAv4A.Features.reports.Infrastructure.Repositories;
 using AppFinalAv4A.Features.reports.Presentation.Screens;
 using AppFinalAv4A.Features.reports.Presentation.ViewModels;
+using AppFinalAv4A.Features.Shared.Presentation.Files;
 using AppFinalAv4A.Features.scanner.Domain.Repositories;
 using AppFinalAv4A.Features.scanner.Infrastructure.Repositories;
 using AppFinalAv4A.Features.scanner.Presentation.Services;
@@ -131,6 +132,11 @@ public static class MauiProgram
 		builder.Services.AddTransient<ReportsViewModel>();
 		builder.Services.AddTransient<ReportsScreen>();
 
+		// Descarga y comparte archivos (PDF)
+		builder.Services.AddSingleton<IFileExportService, FileExportService>();
+		builder.Services.AddSingleton<IPdfPageRenderer, PdfPageRenderer>();
+		builder.Services.AddTransient<PdfPreviewViewModel>();
+		builder.Services.AddTransient<PdfPreviewScreen>();
 		// Foto de producto con IA de visión
 		builder.Services.AddSingleton<IScannerRepository, ScannerRepositoryImpl>();
 		builder.Services.AddSingleton<IPhotoService, PhotoService>();

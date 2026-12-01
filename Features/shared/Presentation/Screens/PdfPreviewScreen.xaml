@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Vista previa de un PDF antes de descargarlo o compartirlo. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:i18n="clr-namespace:AppFinalAv4A.Core.Localization"
+             xmlns:ui="clr-namespace:AppFinalAv4A.Core.Ui"
+             xmlns:vm="clr-namespace:AppFinalAv4A.Features.Shared.Presentation.ViewModels"
+             x:Class="AppFinalAv4A.Features.Shared.Presentation.Screens.PdfPreviewScreen"
+             x:DataType="vm:PdfPreviewViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="Container"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- Encabezado -->
+        <Grid Padding="20,16,20,12" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Border Style="{StaticResource InvRoundButton}">
+                <Label Style="{StaticResource InvIcon}" Text="{x:Static ui:Icons.Close}"/>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseCommand}"/>
+                </Border.GestureRecognizers>
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="{i18n:T 'Preview'}" Style="{StaticResource InvPageTitle}" FontSize="20"/>
+                <Label Text="{Binding Title}" Style="{StaticResource InvItemSubtitle}" LineBreakMode="MiddleTruncation"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Estado: cargando, errores y aviso de páginas recortadas -->
+        <VerticalStackLayout Grid.Row="1" Padding="20,0" Spacing="8">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+            <Border Style="{StaticResource InvErrorBox}" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="{StaticResource Critical}"/>
+            </Border>
+            <Border Style="{StaticResource InvErrorBox}" BackgroundColor="{StaticResource WarningBackground}"
+                    IsVisible="{Binding HasNote}">
+                <Label Text="{Binding Note}" FontSize="13" TextColor="{StaticResource WarningText}"/>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Páginas -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Pages}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="ImageSource">
+                    <Border Margin="20,0" Padding="0" BackgroundColor="White" Stroke="{StaticResource CardBorder}"
+                            StrokeThickness="1" StrokeShape="RoundRectangle 6">
+                        <Image Source="{Binding .}" Aspect="AspectFit"/>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="16" Color="Transparent"/>
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- Decisión: descargar, compartir o descartar (cerrar) -->
+        <Grid Grid.Row="3" Padding="20,12,20,16" ColumnDefinitions="*,*" ColumnSpacing="10"
+              BackgroundColor="{StaticResource White}">
+            <Button Text="{i18n:T 'Share'}" Command="{Binding ShareCommand}" IsEnabled="{Binding IsNotExporting}"
+                    Style="{StaticResource InvSecondaryButton}"/>
+            <Button Grid.Column="1" Text="{i18n:T 'Download'}" Command="{Binding DownloadCommand}"
+                    IsEnabled="{Binding IsNotExporting}" Style="{StaticResource InvPrimaryButton}"/>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -37,6 +37,9 @@ public sealed class SummaryRepositoryImpl : ISummaryRepository
             .ToList();
     }
 
+    public Task<DownloadedFile> GetPdfAsync(CancellationToken ct = default)
+        => _api.GetFileAsync($"{Base}/pdf", TimeSpan.FromSeconds(60), ct);
+
     /// <summary>LocalDateTime de Java → DateTime (recorta a 7 decimales).</summary>
     static DateTime ParseDate(string text)
     {

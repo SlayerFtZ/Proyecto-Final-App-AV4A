@@ -15,6 +15,10 @@ public partial class BarcodeScannerScreen : ContentPage
     // solo la primera cuenta (0 = esperando, 1 = ya se leyó / se cerró).
     int _finished;
 
+    // Se completa cuando el modal terminó de cerrarse (no solo cuando empezó a cerrarse).
+    readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    bool _closing;
+
     public BarcodeScannerScreen(TaskCompletionSource<string?> result)
     {
         InitializeComponent();
@@ -28,6 +32,9 @@ public partial class BarcodeScannerScreen : ContentPage
             TryHarder = true
         };
     }
+
+    /// <summary>Termina cuando la pantalla ya salió de la pila de navegación.</summary>
+    public Task Closed => _closed.Task;
 
     void OnBarcodesDetected(object? sender, BarcodeDetectionEventArgs e)
     {
@@ -67,13 +74,26 @@ public partial class BarcodeScannerScreen : ContentPage
         base.OnDisappearing();
         // Botón "atrás" del sistema: se cierra sin resultado.
         _result.TrySetResult(null);
+
+        // Cierre por el botón atrás del sistema: CloseAsync no corre, se da un margen a la animación.
+        if (!_closing)
+            _ = Task.Delay(400).ContinueWith(_ => _closed.TrySetResult());
+
         CameraView.IsTorchOn = false;
         CameraView.Handler?.DisconnectHandler();   // libera la cámara
     }
 
     async Task CloseAsync()
     {
-        if (Navigation.ModalStack.Contains(this))
-            await Navigation.PopModalAsync();
+        _closing = true;
+        try
+        {
+            if (Navigation.ModalStack.Contains(this))
+                await Navigation.PopModalAsync();   // termina al acabar la animación
+        }
+        finally
+        {
+            _closed.TrySetResult();
+        }
     }
 }
